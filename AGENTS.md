@@ -27,3 +27,5 @@
 ## 已完成的独立可读性验证
 
 2026-12-31 由一个不经本机、不用代理的外部数据中心网络实测：`raw` 200/11171B、`Pages` 200/11171B、`api.github.com` 匿名 200（仓库确为公开），`jsDelivr @main` 200/6298B（缓存旧版）、`jsDelivr @commitSHA` 200/11171B。逐条数据见 `project.json` 的 `readThisFirst.independentVerification`。
+
+**这条验证的边界**：它只证明发布链路和仓库权限正常，不证明任何特定审查方能读到。审查方于同日再次尝试 raw 地址仍未取得内容，故 `verificationStatus` 记为 `partial`，独立复验未完成。在审查方自己取到正文前，不要把「外部已可读并核验」当成已成立的事实。
