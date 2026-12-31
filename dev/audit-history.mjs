@@ -1,17 +1,27 @@
-// 全历史审计：不只查当前工作目录，逐提交查提交元数据与每个版本的文件内容
+// 全历史审计（v2）：检测规则不再内嵌任何真实标识字面量，避免审计器自身成为泄露源。
+// 需要按项目专属标识检查时，从仓外文件读取（.pii.json，不入库）。
 import fs from 'node:fs';
 const T = fs.readFileSync('D:/yue-pw/.yz-token', 'utf8').trim();
 const H = { Authorization: 'Bearer ' + T, Accept: 'application/vnd.github+json', 'User-Agent': 'yz-audit-history' };
 const API = 'https://api.github.com/repos/Yuzuki-Project/yue-public';
-const PATTERNS = {
-  '个人邮箱': /[个人账号名已清除]|[A-Za-z0-9._%+\-]+@(?!(?:[\w\-]+\.)*noreply\.github\.com)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/,
+
+const GENERIC = {
   'GitHub令牌': /gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/,
   '私钥块': /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  '云访问密钥': /\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_\-]{30,}\b/,
   '权限范围字样': /\badmin:[a-z_]+/,
-  '内网或本机路径': /[A-Za-z]:[\\/]{1,2}Users[\\/]|192\.168\.\d+\.\d+|\/home\/[a-z]{3,}\//
+  '本机用户目录或内网地址': /[A-Za-z]:[\\/]{1,2}Users[\\/]|192\.168\.\d+\.\d+|127\.0\.0\.1:\d{4,5}/,
+  '非匿名邮箱': /[A-Za-z0-9._%+\-]+@(?!(?:[\w\-]+\.)*noreply\.github\.com|localhost)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/
 };
-const r2 = { ...H, Accept: 'application/vnd.github.raw+json' };
+// 项目专属标识放仓外；文件不存在就只跑通用规则
+const LOCAL = 'D:/yue-pw/.pii.json';
+let EXTRA = {};
+if (fs.existsSync(LOCAL)) {
+  EXTRA = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(LOCAL, 'utf8'))).map(([k, v]) => [k, new RegExp(v, 'g')]));
+}
+const PATTERNS = { ...GENERIC, ...EXTRA };
 
+const r2 = { ...H, Accept: 'application/vnd.github.raw+json' };
 let commits = [], page = 1;
 while (page <= 10) {
   const b = await (await fetch(`${API}/commits?per_page=100&page=${page}`, { headers: H })).json();
@@ -20,28 +30,29 @@ while (page <= 10) {
   if (b.length < 100) break;
   page++;
 }
-console.log('提交总数 =', commits.length);
+console.log('提交总数 =', commits.length, '| 规则 =', Object.keys(PATTERNS).join(', '));
 const found = [];
-const blobs = new Set();
+const blobs = new Map();
 for (const c of commits) {
   const j = await (await fetch(`${API}/git/commits/${c.sha}`, { headers: H })).json();
   for (const [label, re] of Object.entries(PATTERNS)) {
-    if (re.test(JSON.stringify(j.author) + JSON.stringify(j.committer))) found.push({ where: `提交 ${c.sha.slice(0, 7)} 元数据`, label });
-    if (re.test(j.message || '')) found.push({ where: `提交 ${c.sha.slice(0, 7)} 说明`, label });
+    if (new RegExp(re.source).test(JSON.stringify(j.author) + JSON.stringify(j.committer))) found.push({ where: `提交 ${c.sha.slice(0, 7)} 元数据`, label });
+    if (new RegExp(re.source).test(j.message || '')) found.push({ where: `提交 ${c.sha.slice(0, 7)} 说明`, label });
   }
   const tr = await (await fetch(`${API}/git/trees/${j.tree.sha}?recursive=1`, { headers: H })).json();
-  (tr.tree || []).filter(t => t.type === 'blob').forEach(t => blobs.add(t.sha));
+  for (const t of (tr.tree || [])) if (t.type === 'blob') { if (!blobs.has(t.sha)) blobs.set(t.sha, new Set()); blobs.get(t.sha).add(t.path); }
 }
-console.log('历史去重 blob =', blobs.size, '，逐个扫描内容...');
-for (const sha of blobs) {
+console.log('历史去重 blob =', blobs.size);
+for (const [sha, paths] of blobs) {
   const r = await fetch(`${API}/git/blobs/${sha}`, { headers: r2 });
   if (!r.ok) { found.push({ where: `blob ${sha.slice(0, 7)}`, label: '取不到(' + r.status + ')' }); continue; }
   const txt = Buffer.from(await r.arrayBuffer()).toString('utf8');
-  for (const [label, re] of Object.entries(PATTERNS)) if (re.test(txt)) found.push({ where: `blob ${sha.slice(0, 7)}`, label });
+  for (const [label, re] of Object.entries(PATTERNS)) if (new RegExp(re.source).test(txt)) found.push({ where: `blob ${sha.slice(0, 7)} (${[...paths][0]})`, label });
 }
 console.log('\n=== 全历史审计结论 ===');
-console.log(found.length ? '命中 ' + found.length + ' 处：\n' + found.map(f => '  ⚠ ' + f.where + ' -> ' + f.label).join('\n')
+console.log(found.length ? '命中 ' + found.length + ' 处：\n' + [...new Set(found.map(f => f.where + ' -> ' + f.label))].map(x => '  ⚠ ' + x).join('\n')
   : '提交元数据 + 全部历史文件版本：0 处敏感项');
 fs.writeFileSync('D:/yue-pw/history-audit.json', JSON.stringify({
-  at: new Date().toISOString(), commits: commits.length, blobs: blobs.size, patterns: Object.keys(PATTERNS), hits: found
+  at: new Date().toISOString(), commits: commits.length, blobs: blobs.size,
+  rules: Object.keys(PATTERNS), hits: found
 }, null, 2) + '\n');
