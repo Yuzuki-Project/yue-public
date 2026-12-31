@@ -1,0 +1,44 @@
+[
+  {
+    "date": "2026-12-31",
+    "type": "engineering",
+    "title": "代码已入 GitHub 私有组织 Yuzuki-Project，本工作台接入真实数据",
+    "detail": "创建组织与六个私有仓（core/web/docs/plugins/connectors/desktop），本页面 project.json 改为读取真实仓库与提交状态，不再停留在未接入的骨架描述。",
+    "evidence": "REST 核对：六仓 visibility=private；本地 HEAD 与远端 SHA 一致；匿名访问返回 404。"
+  },
+  {
+    "date": "2026-12-31",
+    "type": "engineering",
+    "title": "修复仓库目录层级，恢复可导入的包结构",
+    "detail": "首次推送时 yuzuki 包目录被平铺到仓库根，import yuzuki.core 起不来；已按原工程层级重建并重推，远端出现 yuzuki/core/db.py 等真实包路径。",
+    "evidence": "git/trees?recursive=1 复核 yuzuki-core 顶层为 (根文件), relay, tests, tools, yuzuki。"
+  },
+  {
+    "date": "2026-12-31",
+    "type": "documentation",
+    "title": "《由月项目总纲与产品需求基线 v0.1.0》入仓",
+    "detail": "该文档作为需求基线放入私有仓 yuzuki-docs 根目录，公开页仅描述其存在与体量，不复制正文，避免产生第二份快照。",
+    "evidence": "远端 blob 与本地一致，体积 24893 B。"
+  },
+  {
+    "date": "2026-12-31",
+    "type": "decision",
+    "title": "确认先推进 P2P 私人算力池",
+    "detail": "算力池作为由月程序内的原生能力优先推进；定位为个人对个人、隐私优先的受限算力共享，而非公开 GPU 租赁平台。",
+    "evidence": "用户明确确认的产品方向；尚不代表工程实现已完成。"
+  },
+  {
+    "date": "2026-12-31",
+    "type": "architecture",
+    "title": "确认独立模块化方向",
+    "detail": "社区等可独立于 Hub 的部分拆成可单独下载、安装和运行的模块，通过稳定接口与 Hub 集成。",
+    "evidence": "用户明确确认的架构决策；仓库拆分和代码状态待接入核验。"
+  },
+  {
+    "date": "2026-12-29",
+    "type": "architecture",
+    "title": "多 AI 协作按 N 个参与者设计",
+    "detail": "采用中心事件、订阅和任务编排；Agent 保留独立身份、会话和权限，支持动态加入、分组、委派与汇总。",
+    "evidence": "已确认的架构要求；需对照实际源码验证实现程度。"
+  }
+]

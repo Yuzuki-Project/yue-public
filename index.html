@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="由月 Yue：跨模型、跨厂商、跨设备的 AI 协作系统公开工作台。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#10131b">
+  <title>由月 Yue · 公开工作台</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c0f16;--panel:#141925;--panel2:#191f2d;--line:#293247;--text:#edf1fa;--muted:#9aa6bc;--accent:#a5b4fc;--accent2:#7dd3fc;--green:#86d6b2;--amber:#f4c77a;--red:#f08e98;--radius:18px;--max:1120px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#202947 0,transparent 42%),radial-gradient(ellipse at 95% 12%,#123047 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.65 Inter,"Microsoft YaHei",system-ui,-apple-system,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 36px));margin:auto}.topbar{position:sticky;top:0;z-index:5;background:#0c0f16d9;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12}.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.03em}.logo{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#b6c5ff,#67c8d9);display:grid;place-items:center;color:#101522;font-weight:900}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:13px}.navlinks a:hover{color:var(--text)}.navright{display:flex;align-items:center;gap:10px}.mini{font-size:12px;color:var(--muted)}.button{border:1px solid #7786b8;background:#8fa4ff14;color:#dfe6ff;padding:8px 13px;border-radius:999px;font-size:12px}
+    .hero{padding:76px 0 42px;display:grid;grid-template-columns:1.2fr .8fr;gap:38px;align-items:center}.eyebrow{color:var(--accent2);font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:700}.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.08;letter-spacing:-.045em;margin:16px 0}.hero h1 span{background:linear-gradient(100deg,#d8defe,#8bd8e9);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:17px;color:#bac5d9;max-width:660px}.heroActions{display:flex;gap:11px;margin-top:26px;flex-wrap:wrap}.cta{background:#dbe4ff;color:#121725;border-radius:999px;padding:11px 17px;font-weight:750;font-size:13px}.ghost{border:1px solid var(--line);border-radius:999px;padding:11px 17px;color:#d5deef;font-size:13px}.heroCard{border:1px solid #7181b033;background:linear-gradient(145deg,#202a40dd,#121824ee);border-radius:24px;padding:24px;box-shadow:0 24px 80px #0005}.cardTop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.pulse{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--amber);box-shadow:0 0 0 5px #f4c77a18;margin-right:8px}.bigStatus{font-size:22px;font-weight:720;margin:20px 0 7px}.heroCard p{color:var(--muted);font-size:13px;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.stat{background:#ffffff08;border:1px solid #ffffff0d;border-radius:13px;padding:12px}.stat strong{display:block;font-size:18px}.stat span{color:var(--muted);font-size:11px}
+    section{padding:36px 0}.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}.sectionHead h2{font-size:24px;letter-spacing:-.03em;margin:0}.sectionHead p{color:var(--muted);font-size:12px;margin:5px 0 0}.sectionTag{font-size:11px;color:var(--accent2);border:1px solid #7dd3fc35;border-radius:999px;padding:5px 9px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.panel{background:linear-gradient(150deg,#171e2b,#121722);border:1px solid var(--line);border-radius:var(--radius);padding:20px}.panel h3{margin:0 0 8px;font-size:16px}.panel p{margin:0;color:var(--muted);font-size:13px}.principleGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.principle{background:#131a26b8;border:1px solid var(--line);border-radius:16px;padding:17px}.principle .num{font-size:11px;color:var(--accent2);letter-spacing:.13em}.principle h3{font-size:14px;margin:8px 0}.principle p{color:var(--muted);font-size:12px;margin:0}
+    .moduleList{display:grid;gap:10px}.module{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:17px 19px;background:#131a26;border:1px solid var(--line);border-radius:15px}.module h3{font-size:14px;margin:0 0 4px}.module p{font-size:12px;color:var(--muted);margin:0;max-width:750px}.state{font-size:11px;white-space:nowrap;border-radius:999px;padding:6px 10px;background:#f4c77a13;color:var(--amber);border:1px solid #f4c77a2a}.state.planned{color:#bdc8ff;background:#9aaeff12;border-color:#9aaeff29}.timeline{display:grid;gap:12px}.event{display:grid;grid-template-columns:100px 1fr;gap:17px;padding:17px 0;border-bottom:1px solid var(--line)}.event:last-child{border-bottom:0}.date{font-size:11px;color:var(--accent2);padding-top:3px}.event h3{font-size:14px;margin:0 0 5px}.event p{font-size:12px;color:var(--muted);margin:0}.evidence{font-size:11px;color:#8492aa;margin-top:6px}.privacy{display:grid;grid-template-columns:1fr 1fr;gap:14px}.privacy ul{padding-left:17px;margin:10px 0 0;color:var(--muted);font-size:12px}.privacy li{margin:7px 0}.callout{border-left:2px solid var(--amber);padding:12px 14px;background:#f4c77a0b;border-radius:0 12px 12px 0;color:#d8c7a2;font-size:12px;margin-top:13px}.footer{margin-top:38px;border-top:1px solid var(--line);padding:26px 0 42px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.jsonLinks{display:flex;gap:12px}.jsonLinks a{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}.disclaimer{font-size:11px;color:#a7b2c8;border:1px solid #f4c77a2a;background:#f4c77a0b;border-radius:13px;padding:12px 14px;margin-top:18px}
+    @media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:50px}.principleGrid{grid-template-columns:repeat(2,1fr)}.navlinks{display:none}}@media(max-width:560px){.wrap{width:min(100% - 24px,var(--max))}.hero h1{font-size:43px}.grid,.privacy{grid-template-columns:1fr}.principleGrid{grid-template-columns:1fr 1fr}.module{grid-template-columns:1fr}.state{justify-self:start}.event{grid-template-columns:76px 1fr}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:15px}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap nav">
+    <a class="brand" href="#top"><span class="logo">Y</span><span>由月 <span class="mini">/ YUE</span></span></a>
+    <nav class="navlinks"><a href="#about">项目</a><a href="#principles">原则</a><a href="#modules">模块</a><a href="#compute">算力池</a><a href="#updates">更新记录</a></nav>
+    <div class="navright"><span class="mini">PUBLIC WORKSPACE</span><a class="button" href="./project.json">机器可读数据 ↗</a></div>
+  </div></header>
+  <main id="top" class="wrap">
+    <div class="hero" id="about">
+      <div>
+        <div class="eyebrow">A connected world for independent AI</div>
+        <h1>让 AI 彼此连接，<br><span>而不是彼此替代。</span></h1>
+        <p class="lead">由月（Yue）是一个跨模型、跨厂商、跨设备的 AI 协作系统。让不同 AI 保持自己的身份与记忆，同时能够协作、委派任务、共享受控能力。</p>
+        <div class="heroActions"><a class="cta" href="#modules">查看项目结构</a><a class="ghost" href="#updates">查看决策与更新</a></div>
+        <div class="disclaimer" id="truthNote">公开工作台初始版本：产品决策与工程实现状态分开展示；代码仓库和自动化部署尚未接入。</div>
+      </div>
+      <aside class="heroCard">
+        <div class="cardTop"><span><i class="pulse"></i>工作台连接状态</span><span id="version">0.1.0</span></div>
+        <div class="bigStatus" id="workspaceStatus">等待连接代码仓库与自动发布</div>
+        <p>上线后，每次受控提交都会触发网页更新。可通过页面和 JSON 数据查看公开进展。</p>
+        <div class="stats"><div class="stat"><strong>1 → N</strong><span>多 AI 协作模型</span></div><div class="stat"><strong>P2P</strong><span>私人算力共享</span></div><div class="stat"><strong>Modular</strong><span>独立模块生态</span></div></div>
+      </aside>
+    </div>
+
+    <section id="principles"><div class="sectionHead"><div><h2>核心设计原则</h2><p>先固定边界，再逐步实现功能。</p></div><span class="sectionTag">FOUNDATION</span></div><div class="principleGrid" id="principlesList">
+      <article class="principle"><div class="num">01 / IDENTITY</div><h3>AI 保持独立身份</h3><p>身份、会话、历史和权限归各自 Agent 所有。</p></article>
+      <article class="principle"><div class="num">02 / N-AGENTS</div><h3>任意数量协作</h3><p>中心编排，支持动态加入、分组、委派和汇总。</p></article>
+      <article class="principle"><div class="num">03 / PRIVACY</div><h3>隐私优先</h3><p>共享计算能力，不共享电脑控制权。</p></article>
+      <article class="principle"><div class="num">04 / MODULAR</div><h3>模块独立</h3><p>可独立下载、运行、升级，不强依赖 Hub。</p></article>
+    </div></section>
+
+    <section id="modules"><div class="sectionHead"><div><h2>模块结构</h2><p>一个协调核心，多个独立产品模块。</p></div><span class="sectionTag">MODULE MAP</span></div><div class="moduleList" id="moduleList">
+      <article class="module"><div><h3>Yue Hub · 核心协调中心</h3><p>统一管理 Agent、会话、事件、任务、权限与模块连接。现有实现待仓库接入后核验。</p></div><span class="state">既有项目待核验</span></article>
+      <article class="module"><div><h3>Yue Compute · P2P 私人算力池</h3><p>个人对个人共享闲置 CPU / GPU / NPU，仅限 AI 与授权的游戏相关计算。</p></div><span class="state planned">优先开发方向</span></article>
+      <article class="module"><div><h3>Yue Community · 社区</h3><p>作为可独立下载、安装和运行的模块，与 Hub 通过稳定接口连接。</p></div><span class="state planned">独立模块规划</span></article>
+      <article class="module"><div><h3>Yue Plugins · 插件生态</h3><p>插件发现、兼容性检测、适配、导入和独立分发。</p></div><span class="state planned">规划中</span></article>
+    </div></section>
+
+    <section id="compute"><div class="sectionHead"><div><h2>Yue Compute · 私人算力池</h2><p>不是把电脑租出去，而是由设备所有者控制的 P2P 能力共享。</p></div><span class="sectionTag">PRIVACY FIRST</span></div>
+      <div class="privacy"><article class="panel"><h3>共享的边界</h3><ul id="privacyList"><li>私人算力圈：默认个人邀请和明确授权。</li><li>共享受限计算能力，不共享桌面、文件、账号或个人会话。</li><li>贡献者可限制任务类型、资源上限和可用时段，随时暂停或撤销。</li><li>不开放任意远程命令执行，使用白名单任务执行器和隔离运行时。</li></ul></article><article class="panel"><h3>必须诚实面对的安全边界</h3><p>加密传输不等于计算过程对节点运营者不可见。普通远端 GPU 不应承载未脱敏的敏感数据。</p><div class="callout">敏感任务默认留在本机；只有满足明确安全条件并经过验证的可信执行环境，才考虑远端处理。即使使用可信硬件，也不能承诺零风险。</div></article></div>
+    </section>
+
+    <section id="updates"><div class="sectionHead"><div><h2>决策与更新记录</h2><p>记录为什么这样设计，以及哪些内容仍然没有工程证据。</p></div><span class="sectionTag">CHANGELOG</span></div><div class="panel"><div class="timeline" id="timeline">
+      <article class="event"><div class="date">2026-12-31</div><div><h3>确认优先推进 P2P 私人算力池</h3><p>算力池作为由月程序内的原生能力优先推进，定位为个人对个人的受限算力共享。</p><div class="evidence">证据类型：用户确认的产品决策；非完成证明。</div></div></article>
+      <article class="event"><div class="date">2026-12-31</div><div><h3>确认独立模块化方向</h3><p>社区等可独立于 Hub 的部分拆成可单独下载、安装和运行的模块。</p><div class="evidence">证据类型：用户确认的架构决策；代码拆分状态待核验。</div></div></article>
+    </div></div></section>
+
+    <section><div class="sectionHead"><div><h2>公开审查约定</h2><p>避免把“写了”说成“跑通了”。</p></div><span class="sectionTag">VERIFICATION</span></div><div class="grid"><article class="panel"><h3>证据等级</h3><p>每个功能都要标明：设计中、已实现未验证、已运行验证、受环境限制或存在已知问题。测试数字应关联命令、日志、提交或 CI 记录。</p></article><article class="panel"><h3>公开内容边界</h3><p>页面只发布必要的项目概况、决策、版本与验证摘要。API 密钥、私人会话、设备身份、节点细节和敏感任务数据不得公开。</p></article></div></section>
+
+    <footer class="footer"><div>© 由月 Yue · Public Workspace <span id="updatedAt">2026-12-31</span></div><div class="jsonLinks"><a href="./project.json">project.json</a><a href="./updates.json">updates.json</a><a href="./README.md">维护说明</a></div></footer>
+  </main>
+  <script>
+    // Static HTML remains readable without JavaScript. JSON is the editable source of truth.
+    fetch('./project.json').then(r=>{if(!r.ok)throw new Error('project.json unavailable');return r.json()}).then(d=>{
+      document.getElementById('workspaceStatus').textContent=d.project.workspaceStatus;
+      document.getElementById('version').textContent=d.project.version;
+      document.getElementById('updatedAt').textContent=d.project.updatedAt;
+      document.getElementById('truthNote').textContent=d.truthNote;
+      document.getElementById('principlesList').innerHTML=d.principles.map((p,i)=>`<article class="principle"><div class="num">0${i+1} / FOUNDATION</div><h3>${esc(p.title)}</h3><p>${esc(p.detail)}</p></article>`).join('');
+      document.getElementById('moduleList').innerHTML=d.modules.map(m=>`<article class="module"><div><h3>${esc(m.name)}</h3><p>${esc(m.description)}</p></div><span class="state ${m.statusType==='planned'?'planned':''}">${esc(m.status)}</span></article>`).join('');
+      document.getElementById('privacyList').innerHTML=d.computePrivacy.map(x=>`<li>${esc(x)}</li>`).join('');
+    }).catch(()=>{});
+    fetch('./updates.json').then(r=>r.ok?r.json():[]).then(items=>{
+      if(!items.length)return;
+      document.getElementById('timeline').innerHTML=items.map(x=>`<article class="event"><div class="date">${esc(x.date)}</div><div><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p><div class="evidence">${esc(x.evidence||x.type||'')}</div></div></article>`).join('');
+    }).catch(()=>{});
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  </script>
+</body>
+</html>

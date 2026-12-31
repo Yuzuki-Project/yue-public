@@ -1,0 +1,136 @@
+{
+  "project": {
+    "name": "由月 · Yue",
+    "tagline": "让不同的 AI，在同一个世界里协作。",
+    "version": "0.1.0-workspace",
+    "workspaceStatus": "已连接 GitHub 组织，公网页面已发布",
+    "updatedAt": "2026-12-31",
+    "publicUrl": "https://yuzuki-project.github.io/yue-public/",
+    "sourceRepository": "https://github.com/Yuzuki-Project/yue-public",
+    "codeRepositories": {
+      "organization": "https://github.com/Yuzuki-Project",
+      "access": "私有（匿名访问返回 404；本页与两个 JSON 是唯一公开面）",
+      "repos": [
+        {
+          "name": "yuzuki-core",
+          "files": 141,
+          "note": "Hub 核心：账号权限、任务台账、房间与接力、中继、预算审计、统一网关运行时",
+          "commit": "fd49e3a"
+        },
+        {
+          "name": "yuzuki-web",
+          "files": 12,
+          "note": "网页控制台（桌面版 + 手机版 + Service Worker）",
+          "commit": "28bd936"
+        },
+        {
+          "name": "yuzuki-docs",
+          "files": 8,
+          "note": "架构文档与《由月项目总纲与产品需求基线 v0.1.0》",
+          "commit": "420a1ed"
+        },
+        {
+          "name": "yuzuki-plugins",
+          "files": 5,
+          "note": "官方插件与插件样例",
+          "commit": "839f082"
+        },
+        {
+          "name": "yuzuki-connectors",
+          "files": 2,
+          "note": "AI 接入与连接器（当前为路线说明占位，代码仍在 core 内）",
+          "commit": "16edc11"
+        },
+        {
+          "name": "yuzuki-desktop",
+          "files": 2,
+          "note": "桌面端（当前为路线说明占位）",
+          "commit": "9fea8a3"
+        }
+      ]
+    },
+    "verification": {
+      "method": "GitHub REST 逐项核对，非自述",
+      "evidence": [
+        "组织 Yuzuki-Project 已创建，plan=free，成员 1 人（owner）",
+        "六仓 private=true；匿名访问仓库 API 返回 404",
+        "本地 HEAD 与远端 commits/main SHA 逐仓一致",
+        "yuzuki-core 远端含 yuzuki/ 包目录（此前被平铺导致 import 失败，已重建并重推）"
+      ],
+      "knownLimits": [
+        "yuzuki-connectors / yuzuki-desktop 目前只有说明占位，硬拆会打断 from ..core 依赖，未合入真实代码",
+        "代码仓为私有，公开页无法作为源码审查入口",
+        "GitHub Pages 首次生效需数分钟，期间公网 URL 可能 404"
+      ]
+    }
+  },
+  "summary": "由月是一个跨模型、跨厂商、跨设备的 AI 协作系统。它负责连接、协调和管理多个独立 AI，而不是把它们变成同一个模型。",
+  "truthNote": "此页面目前是公开工作台初始骨架。下列内容区分了已经确认的产品决策与尚未接入、尚未核验的工程实现；不代表代码已经完成或通过测试。",
+  "principles": [
+    {
+      "title": "AI 保持独立身份",
+      "detail": "每个 Agent 保留自己的身份、会话、历史和权限；由月负责协调，不抹平个体差异。"
+    },
+    {
+      "title": "任意数量协作",
+      "detail": "采用 Hub 中心事件、订阅与任务编排，支持动态加入、分组、并行委派和汇总，不按双 AI 配对设计。"
+    },
+    {
+      "title": "隐私优先",
+      "detail": "设备贡献算力不等于交出电脑控制权。任务权限、数据可见性和执行范围必须由设备所有者明确授权。"
+    },
+    {
+      "title": "模块独立",
+      "detail": "社区、插件等可独立于 Hub 的能力应拆分成可单独下载、安装、升级和运行的模块。"
+    }
+  ],
+  "modules": [
+    {
+      "id": "yue-hub",
+      "name": "Yue Hub · 核心协调中心",
+      "status": "代码已在私有仓，实现程度未逐模块核验",
+      "statusType": "implemented-unverified",
+      "description": "Hub 核心代码位于 Yuzuki-Project/yuzuki-core（私有，141 文件）。仓库已建，功能完成度仍需按测试证据逐项核验。"
+    },
+    {
+      "id": "yue-compute",
+      "name": "Yue Compute · P2P 私人算力池",
+      "status": "优先开发方向已确认",
+      "statusType": "planned",
+      "description": "个人对个人共享闲置 CPU / GPU / NPU，限定 AI 计算及经授权的游戏相关计算；不做公开陌生人 GPU 租赁市场。"
+    },
+    {
+      "id": "yue-community",
+      "name": "Yue Community · 社区",
+      "status": "独立模块方案已确认",
+      "statusType": "planned",
+      "description": "作为可单独下载、安装和运行的模块，不把 Hub 作为强制运行依赖。"
+    },
+    {
+      "id": "yue-plugins",
+      "name": "Yue Plugins · 插件生态",
+      "status": "样例插件已入私有仓",
+      "statusType": "implemented-unverified",
+      "description": "Yuzuki-Project/yuzuki-plugins（私有）已含 fs_list、text_stats 等样例；发现/兼容性检测/分发机制未实现。"
+    },
+    {
+      "id": "yue-protocol",
+      "name": "Yue Protocol · 通信与扩展协议",
+      "status": "规划中，未接入核验",
+      "statusType": "planned",
+      "description": "为 Hub、Compute 和独立模块提供稳定接口，减少模块间强耦合。"
+    }
+  ],
+  "computePrivacy": [
+    "私人算力圈：默认个人邀请和明确授权，不开放公共任务内容大厅。",
+    "贡献者可设置允许的任务类型、资源上限和空闲时段，并随时暂停或撤销授权。",
+    "共享的是受限计算能力，不是桌面控制权、文件系统权限、账号或个人会话。",
+    "普通远端 GPU 节点不能被承诺为绝对保密：敏感任务应留在本机，或仅在经过验证的可信执行环境中运行，并明确残余风险。",
+    "不开放任意远程命令执行；通过白名单任务执行器、隔离运行时和最小权限限制任务。"
+  ],
+  "reviewRules": [
+    "明确区分：已运行验证、代码已实现但未验证、设计方案、推断和环境限制。",
+    "测试数量必须能对应到命令、日志、提交或 CI 记录，不采信没有证据的自述。",
+    "任何涉及密钥、私人消息、节点身份、设备路径和敏感任务数据的内容不得进入公开页面。"
+  ]
+}
