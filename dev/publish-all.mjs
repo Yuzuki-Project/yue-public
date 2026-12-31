@@ -29,6 +29,20 @@ const MAP = {
   'D:/yue-pw/后台记录.md': 'notes/handoff-log.md',
   'D:/yue-pw/yue-public-workspace/.github/workflows/sync-status.yml': 'dev/workflows/sync-status.yml',
   'D:/yue-pw/yue-public-workspace/.github/workflows/notify-upstream.yml': 'dev/workflows/notify-upstream.yml',
+  'D:/yue-pw/audit-remote.mjs': 'dev/audit-remote.mjs',
+  'D:/yue-pw/_logops.mjs': 'dev/ops-log-entry.mjs',
+  // 仓内正在使用的脚本与数据：本机版本为准，逐条对齐，避免“仓里跑的不是这份”
+  'D:/yue-pw/yue-public-workspace/README.md': 'README.md',
+  'D:/yue-pw/yue-public-workspace/AGENTS.md': 'AGENTS.md',
+  'D:/yue-pw/yue-public-workspace/project.json': 'project.json',
+  'D:/yue-pw/yue-public-workspace/updates.json': 'updates.json',
+  'D:/yue-pw/yue-public-workspace/status.json': 'status.json',
+  'D:/yue-pw/yue-public-workspace/tools/validate.mjs': 'tools/validate.mjs',
+  'D:/yue-pw/yue-public-workspace/tools/sync-status.mjs': 'tools/sync-status.mjs',
+  'D:/yue-pw/yue-public-workspace/tools/local-sync.mjs': 'tools/local-sync.mjs',
+  'D:/yue-pw/yue-public-workspace/tools/push_api.mjs': 'tools/push_api.mjs',
+  'D:/yue-pw/yue-public-workspace/tools/selfdescribe.mjs': 'tools/selfdescribe.mjs',
+  'D:/yue-pw/yue-public-workspace/tools/app-jwt.mjs': 'tools/app-jwt.mjs',
   // 本脚本自身也入仓；其中的脱敏规则字面量会被自身规则一并抹掉，属预期行为
   'D:/yue-pw/publish-all.mjs': 'dev/publish-all.mjs'
 };
