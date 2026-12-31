@@ -205,7 +205,8 @@ if (changed.length) {
   writeJson(upPath, up);
   console.log('首条同步记录已建立');
 } else {
-  console.log('无新提交，updates.json 不追加');
+  writeJson(upPath, up); // 无变化也要产出，保证 build/ 是完整可发布的文件集
+  console.log('无新提交，updates.json 原样输出');
 }
 
 console.log(`完成：syncOk=${status.syncOk} 失败=${failed.length} 输出=${outDir}`);
