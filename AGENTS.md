@@ -12,7 +12,8 @@
 2. `fileCountExact=false` 表示上游目录树被截断，该数字是下界，不是精确值。
 3. 六个代码仓为私有（匿名 404）。需要看代码请申请单仓只读权限，**不要要求把仓库转公开**。
 4. 不要索取或记录任何令牌、密钥、内部路径、私人会话内容。
-6. 先确认没读到缓存：比对 status.generatedAt 与 project.json 里 project.lastSync.at，差异大说明命中 jsDelivr 缓存，改用 raw 地址。
+6. 先确认没读到缓存：raw 与 Pages 始终等于当前 main；jsDelivr 的 `@main` 缓存约 24 小时，同一文件可能返回旧版（实测差 4.9KB），需要精确内容就改用 `@{commitSHA}`。
+7. `generatedAt` 停滞超过 20 小时只表示「这段时间没有成功发布新快照」，即状态未知；不能据此断言同步器未运行、运行失败或项目停滞——失败明细不在公开接口内。
 5. 本接口可发现 ≠ 已审核：这里给的是「改了什么」的指针，代码质量仍需按权限单独审查。
 
 ## 访问地址（按可信顺序，全部国内直连可用）
@@ -22,3 +23,7 @@
 3. `https://cdn.jsdelivr.net/gh/Yuzuki-Project/yue-public@main/status.json` —— 可用，但 **jsDelivr 对同一 ref 缓存约 24 小时**，可能返回旧版；如需最新内容请带 commit SHA 版本号访问：`https://cdn.jsdelivr.net/gh/Yuzuki-Project/yue-public@<commitSHA>/status.json`。
 
 判断是否读到旧数据：比对 `status.json` 的 `generatedAt` 与 `project.json` 的 `project.lastSync.at`，两者差得远说明命中缓存，应换第 1 条地址重读。
+
+## 已完成的独立可读性验证
+
+2026-12-31 由一个不经本机、不用代理的外部数据中心网络实测：`raw` 200/11171B、`Pages` 200/11171B、`api.github.com` 匿名 200（仓库确为公开），`jsDelivr @main` 200/6298B（缓存旧版）、`jsDelivr @commitSHA` 200/11171B。逐条数据见 `project.json` 的 `readThisFirst.independentVerification`。
