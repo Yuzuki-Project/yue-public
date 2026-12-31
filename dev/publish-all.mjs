@@ -26,7 +26,8 @@ const MAP = {
   'D:/yue-pw/_probe5.mjs': 'dev/probe-depth.mjs',
   'D:/yue-pw/_push1.mjs': 'dev/push-single-file.mjs',
   'D:/yue-pw/sync.log': 'logs/sync.log',
-  'D:/yue-pw/后台记录.md': 'notes/handoff-log.md',
+  // 公开仓只允许摘要版台账；全文（含凭据处置细节）留在本机，禁止入仓
+  'D:/yue-pw/handoff-public.md': 'notes/handoff-log.md',
   'D:/yue-pw/yue-public-workspace/.github/workflows/sync-status.yml': 'dev/workflows/sync-status.yml',
   'D:/yue-pw/yue-public-workspace/.github/workflows/notify-upstream.yml': 'dev/workflows/notify-upstream.yml',
   'D:/yue-pw/audit-remote.mjs': 'dev/audit-remote.mjs',
