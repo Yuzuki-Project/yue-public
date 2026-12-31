@@ -1,53 +1,46 @@
-# 由月 Yue · 公网工作台
+# 由月 Yue · 公网状态接口
 
-这是一个纯静态、无第三方运行依赖的公开项目工作台，适合部署到 Vercel、GitHub Pages 或其他静态托管服务。
+本仓是「由月」项目对外的**机器可读状态接口**，不含源代码。六个代码仓保持私有，这里只发布元数据、决策记录、以及维护这套状态的全部脚本与运行留痕，供任何 AI / 审查方独立核对。
 
-## 当前状态
+人类阅读版：<https://yuzuki-project.github.io/yue-public/>
 
-- 已连接 GitHub 组织：https://github.com/Yuzuki-Project （六个仓库，全部私有）
-- 本工作台已发布为公开仓库 `Yuzuki-Project/yue-public`，页面与两个 JSON 无需登录即可读取
-- 页面数据由真实仓库状态填充：提交号、文件数、匿名可见性均已用 GitHub REST 核对
-- 代码仓为私有，因此本页不暴露源码；需要审代码请单独申请该仓权限
-- 页面明确区分产品决策和工程完成状态，不把规划写成已实现
+## 先读哪个
 
+| 文件 | 用途 |
+| --- | --- |
+| `AGENTS.md` | **AI 入口**：读取顺序、字段语义、误判防护 |
+| `project.json` | 项目定位、原则、模块状态、仓库清单、`readThisFirst` 机器口径 |
+| `status.json` | 六仓实时元数据（SHA、文件数、提交时间、同步状态、心跳） |
+| `updates.json` | 按时间倒序的决策与验证记录，每条带 `evidence` 说明来源类型 |
+| `index.html` | 上述数据的可视化呈现，无第三方运行依赖 |
 
-## 文件
+## 数据从哪来
 
-- `index.html`：公开页面。
-- `project.json`：项目概况、原则、模块状态和安全边界。
-- `updates.json`：决策与更新记录。
-- `vercel.json`：静态部署配置。
+- 执行体：`tools/local-sync.mjs`（项目所有者本机运行，凭据不入库）。GitHub Actions 版本见 `dev/workflows/`，待令牌补 `workflow` 作用域后可接管。
+- 链路：**先拉线上 → 生成快照 → `tools/validate.mjs` 验收 → 通过才提交**。验收不过时一个字节都不改，线上保留上一次有效版本。
+- 内容边界：只有仓库名、SHA、文件数、时间、同步状态和已批准的叙述。**不含**密钥、令牌、内网/公网 IP、本机绝对路径、文件名清单、提交说明、私人会话。
+- 变化才提交；无变化最长约 20 小时提交一次心跳，因此 `status.generatedAt` 可用于判断发布链路是否活着。
 
-## 更新页面
+## 读取地址（按可信顺序）
 
-每次开发产生可公开的真实进展时：
+1. `https://raw.githubusercontent.com/Yuzuki-Project/yue-public/main/<文件>` —— 权威，始终等于当前 main。
+2. `https://yuzuki-project.github.io/yue-public/<文件>` —— Pages，推送后约 1 分钟生效。
+3. `https://cdn.jsdelivr.net/gh/Yuzuki-Project/yue-public@main/<文件>` —— **可能缓存旧版约 24 小时**；需精确内容改用 `@<commitSHA>`。
 
-1. 更新 `project.json` 中相应模块状态与 `updatedAt`。
-2. 在 `updates.json` 最前面追加一条记录，包含日期、标题、事实描述和证据类型。
-3. 不得将 API Key、访问令牌、私人会话、设备身份、节点私密信息或敏感任务数据写入公开文件。
-4. 提交到连接的 Git 仓库。Vercel 自动部署后，公网页面会更新。
+实测记录见 `project.json` 的 `readThisFirst.independentVerification`：raw 与 Pages 返回当前 main 内容，jsDelivr `@main` 曾返回旧版本。
 
-推荐每条工程状态记录注明：
+## 目录
 
-- `设计中`：只有方案或规格。
-- `已实现，未验证`：源码已有实现，但没有完成可复现运行测试。
-- `已验证`：给出测试命令、结果、提交或 CI 链接。
-- `受环境限制`：当前环境无法验证，说明原因。
-- `存在问题`：已知失败、缺陷或安全风险。
+- `tools/`：生成器、验收器、本机同步器、App JWT、历史一次性脚本。
+- `dev/`：本次搭建过程的探针与修复脚本，按文件名即可看出各自验证过什么。
+- `dev/workflows/`：两个 Actions 工作流原文（尚未放入 `.github/workflows/`，原因见 `updates.json`）。
+- `notes/handoff-log.md`：交接台账，记录后台/中转站实际发出过什么、我方处置与遗留风险。
+- `logs/sync.log`：同步器运行留痕。
 
-## 部署到 Vercel
+## 审查纪律
 
-1. 将本目录内容提交到一个 GitHub 仓库（可以使用私有仓库，网站仍可公开访问）。
-2. 在 Vercel 中导入该仓库。
-3. Framework Preset 选择 `Other`，Build Command 留空，Output Directory 使用 `.`。
-4. 完成部署。之后推送到部署分支会自动更新网站。
-
-## 让 AI 检查
-
-发布后可读取：
-
-- `/`：人类阅读页面。
-- `/project.json`：结构化项目概况。
-- `/updates.json`：结构化决策与更新记录。
-
-这些公开数据只供审查，不代表任何未明确记录的功能已经实现。
+1. `modules[].statusType` 未标 `verified` 的能力一律按未验证处理，不得描述为已完成。
+2. 外部测试记录 ≠ 审查方独立复验：请自行取正文并比对 `generatedAt` 与 commit SHA。
+3. 六个代码仓匿名 404 是**预期行为**。要看代码请申请单仓只读权限，不要要求把仓库转公开。
+4. 不得索取或记录任何令牌、密钥、内部路径、私人会话内容。
+5. 本接口可发现 ≠ 已审核：这里给的是「改了什么」的指针，代码质量仍需按权限单独审查。
