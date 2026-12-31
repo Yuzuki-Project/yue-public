@@ -1,0 +1,44 @@
+name: notify-upstream
+# 本仓有新提交时，通知公开工作台重新同步状态。
+# 只发送仓库名，不发送提交说明、文件名或作者信息。
+# 未配置 Secrets 时静默跳过，不让私有仓出现红色失败记录。
+on:
+  push:
+    branches: [main]
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 检查凭据
+        id: chk
+        env:
+          A: ${{ secrets.YUE_APP_ID }}
+          K: ${{ secrets.YUE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$A" ] || [ -z "$K" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "未配置 YUE_APP_ID / YUE_APP_PRIVATE_KEY，跳过通知（公开仓仍有 15 分钟定时兜底）"
+          fi
+
+      - name: 取 App 安装令牌
+        if: steps.chk.outputs.skip != 'true'
+        id: tok
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.YUE_APP_ID }}
+          private-key: ${{ secrets.YUE_APP_PRIVATE_KEY }}
+
+      - name: 通知 yue-public
+        if: steps.chk.outputs.skip != 'true'
+        env:
+          T: ${{ steps.tok.outputs.token }}
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $T" \
+            -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/Yuzuki-Project/yue-public/dispatches \
+            -d "{\"event_type\":\"yue-repo-push\",\"client_payload\":{\"repo\":\"$GITHUB_REPOSITORY\"}}")
+          echo "dispatch HTTP $code"
+          [ "$code" = "204" ]
