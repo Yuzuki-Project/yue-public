@@ -50,7 +50,7 @@ const BENIGN_FILES = new Set(['status.json', 'project.json', 'updates.json', 've
   'app-jwt.mjs', 'push_api.mjs', 'publish-all.mjs', 'audit-remote.mjs', 'patch.mjs', 'notify-upstream.yml',
   'fix-endpoints.mjs', 'semantics-fix.mjs', 'reverify-downgrade.mjs', 'probe-token-scope.mjs',
   'probe-tree.mjs', 'probe-nested-path.mjs', 'probe-depth.mjs', 'push-single-file.mjs', 'ops-log-entry.mjs',
-  'audit-remote.mjs', 'manifest.json']);
+  'audit-remote.mjs', 'manifest.json', 'history-rewrite-map.json', 'audit-history.mjs', 'history-audit.json']);
 
 function findAll(raw, re) {
   const out = [];
