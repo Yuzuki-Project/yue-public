@@ -1,11 +1,12 @@
 // 本机自动同步器：不依赖 git 传输、不依赖 GitHub Actions。
 // 流程：读线上三份 JSON → 重新生成 → 验收 → 只在有变化且验收通过时用 Contents API 提交。
-// 失败处理：验收不过就一个字节都不提交，线上保留上一次有效版本；连续失败会写一条告警文件。
+// 失败处理：只有验收不过才写 D:/yue-pw/sync-fail.flag 且一个字节都不提交，线上保留上一次有效版本；
+// 拉取失败只记日志并继续用本地文件跑；生成失败只记日志并退出 1（不写标记）；缺令牌退出 2；提交失败只记日志。
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-// 计划任务会继承用户环境变量里的代理（10809 那个死端口），这里显式清掉，
+// 若由计划任务等外部方式拉起，会继承用户环境变量里的代理（10809 那个死端口），这里显式清掉，
 // 本同步器只访问 api.github.com，国内直连可用，不需要代理。
 for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy']) delete process.env[k];
 
@@ -73,8 +74,8 @@ try {
 fs.rmSync('D:/yue-pw/sync-fail.flag', { force: true });
 log('验收通过');
 
-// 4. 提交策略：六仓指纹变了就提交；没变也每 20 小时提交一次作为心跳
-//    （心跳是为了让外部读者能区分"没有新变化"和"同步器已经停了"）
+// 4. 提交策略：六仓指纹变了就提交；没变时只有线上 generatedAt 距今超过 20 小时才补一次心跳提交
+//    （不是每 20 小时整点必交；心跳是为了让外部读者能区分"没有新变化"和"很久没有成功发布"）
 const fp = o => {
   try {
     const s = JSON.parse(o);
