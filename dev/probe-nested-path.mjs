@@ -1,0 +1,11 @@
+const T = process.env.SYNC_TOKEN;
+const H = { Authorization: 'Bearer ' + T, Accept: 'application/vnd.github+json', 'User-Agent': 'p', 'Content-Type': 'application/json' };
+const g = async (p, o = {}) => { const r = await fetch('https://api.github.com' + p, { ...o, headers: H, body: o.body ? JSON.stringify(o.body) : undefined }); const t = await r.text(); return { s: r.status, t }; };
+const P = '/repos/Yuzuki-Project/yue-public';
+const ref = JSON.parse((await g(P + '/git/ref/heads/main')).t).object.sha;
+const base = JSON.parse((await g(P + '/git/commits/' + ref)).t).tree.sha;
+const mk = async s => JSON.parse((await g(P + '/git/blobs', { method: 'POST', body: { content: Buffer.from(s).toString('base64'), encoding: 'base64' } })).t).sha;
+const bs = await mk('nested-test');
+console.log('单层新目录:', (await g(P + '/git/trees', { method: 'POST', body: { base_tree: base, tree: [{ path: 'tools/probe.txt', mode: '100644', type: 'blob', sha: bs }] } })).s);
+console.log('两层新目录:', (await g(P + '/git/trees', { method: 'POST', body: { base_tree: base, tree: [{ path: '.github/workflows/probe.txt', mode: '100644', type: 'blob', sha: bs }] } }).then(x => x.s + ' ' + x.t.slice(0, 160)); );
+console.log('带空对象字段:', (await g(P + '/git/trees', { method: 'POST', body: { base_tree: base, tree: [{ path: 'probe2.txt', mode: '100644', type: 'blob', sha: bs }] } })).s);
