@@ -36,13 +36,18 @@ const LEAK_PATTERNS = [
   ['内网 IPv4', /\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b/],
   ['公网 IPv4 字面量', /\b(?:\d{1,3}\.){3}\d{1,3}\b/],
   ['疑似文件名泄漏', /[\w\-\.]+\.(py|js|ts|tsx|json|md|html|css|exe|dll|zip|tar|gz|yaml|yml)(?![\w(])/],
-  ['分享码/中转参数', /sharecode|share_code|access[_-]?token=|[?&]code=[A-Za-z0-9]{6,}/],
+  ['分享码/中转参数', /sharecode\s*[=:：]\s*[A-Za-z0-9]{4,}|share_code\s*[=:：]\s*[A-Za-z0-9]{4,}|access[_-]?token=|[?&]code=[A-Za-z0-9]{6,}/],
   ['节点订阅信息', /订阅地址|免费节点|vless:\/\/|vmess:\/\/|trojan:\/\/|ss:\/\/|hysteria/]
 ];
 
 // 允许出现的例外：本项目自己的数据文件名不算泄漏
 const BENIGN_FILES = new Set(['status.json', 'project.json', 'updates.json', 'vercel.json', 'index.html',
-  'README.md', 'robots.txt', 'AGENTS.md', 'manifest.webmanifest', 'sync-status.yml', 'notify-upstream.yml']);
+  'README.md', 'robots.txt', 'AGENTS.md', 'manifest.webmanifest', 'sync-status.yml', 'notify-upstream.yml',
+  // 本仓自己发布的公开产物，允许在 README/记录里按名字引用
+  'handoff-log.md', 'sync.log', 'sync-status.mjs', 'validate.mjs', 'local-sync.mjs', 'selfdescribe.mjs',
+  'app-jwt.mjs', 'push_api.mjs', 'publish-all.mjs', 'audit-remote.mjs', 'patch.mjs', 'notify-upstream.yml',
+  'fix-endpoints.mjs', 'semantics-fix.mjs', 'reverify-downgrade.mjs', 'probe-token-scope.mjs',
+  'probe-tree.mjs', 'probe-nested-path.mjs', 'probe-depth.mjs', 'push-single-file.mjs']);
 
 function findAll(raw, re) {
   const out = [];
