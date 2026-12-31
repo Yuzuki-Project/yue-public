@@ -27,9 +27,22 @@ if (fs.existsSync(LOCAL)) {
 const PATTERNS = { ...GENERIC, ...EXTRA };
 
 const r2 = { ...H, Accept: 'application/vnd.github.raw+json' };
+// 逐提交逐 blob 要发上百个请求，GitHub 偶发断连，必须带退避重试，否则整轮审计白跑
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fj = async (u, o) => {
+  let last;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const r = await fetch(u, { ...o, signal: AbortSignal.timeout(30000) });
+      if (r.status === 403 || r.status === 429) { await wait(2000 * (i + 1)); continue; }
+      return r;
+    } catch (e) { last = e; await wait(800 * (i + 1)); }
+  }
+  throw new Error('重试 5 次仍失败 ' + u + ' : ' + (last && last.message));
+};
 let commits = [], page = 1;
 while (page <= 10) {
-  const b = await (await fetch(`${API}/commits?per_page=100&page=${page}`, { headers: H })).json();
+  const b = await (await fj(`${API}/commits?per_page=100&page=${page}`, { headers: H })).json();
   if (!Array.isArray(b) || !b.length) break;
   commits.push(...b);
   if (b.length < 100) break;
@@ -39,17 +52,17 @@ console.log('提交总数 =', commits.length, '| 规则 =', Object.keys(PATTERNS
 const found = [];
 const blobs = new Map();
 for (const c of commits) {
-  const j = await (await fetch(`${API}/git/commits/${c.sha}`, { headers: H })).json();
+  const j = await (await fj(`${API}/git/commits/${c.sha}`, { headers: H })).json();
   for (const [label, re] of Object.entries(PATTERNS)) {
     if (new RegExp(re.source).test(JSON.stringify(j.author) + JSON.stringify(j.committer))) found.push({ where: `提交 ${c.sha.slice(0, 7)} 元数据`, label });
     if (new RegExp(re.source).test(j.message || '')) found.push({ where: `提交 ${c.sha.slice(0, 7)} 说明`, label });
   }
-  const tr = await (await fetch(`${API}/git/trees/${j.tree.sha}?recursive=1`, { headers: H })).json();
+  const tr = await (await fj(`${API}/git/trees/${j.tree.sha}?recursive=1`, { headers: H })).json();
   for (const t of (tr.tree || [])) if (t.type === 'blob') { if (!blobs.has(t.sha)) blobs.set(t.sha, new Set()); blobs.get(t.sha).add(t.path); }
 }
 console.log('历史去重 blob =', blobs.size);
 for (const [sha, paths] of blobs) {
-  const r = await fetch(`${API}/git/blobs/${sha}`, { headers: r2 });
+  const r = await fj(`${API}/git/blobs/${sha}`, { headers: r2 });
   if (!r.ok) { found.push({ where: `blob ${sha.slice(0, 7)}`, label: '取不到(' + r.status + ')' }); continue; }
   const txt = Buffer.from(await r.arrayBuffer()).toString('utf8');
   for (const [label, re] of Object.entries(PATTERNS)) if (new RegExp(re.source).test(txt)) found.push({ where: `blob ${sha.slice(0, 7)} (${[...paths][0]})`, label });
