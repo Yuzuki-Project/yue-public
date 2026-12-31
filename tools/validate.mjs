@@ -43,7 +43,7 @@ const LEAK_PATTERNS = [
 ];
 
 // 允许出现的例外：本项目自己的数据文件名不算泄漏
-const BENIGN_FILES = new Set(['status.json', 'project.json', 'updates.json', 'vercel.json', 'index.html',
+const BENIGN_FILES = new Set(['rules.local.json', 'history-growth.json', 'rules-selfcheck.json','status.json', 'project.json', 'updates.json', 'vercel.json', 'index.html',
   'README.md', 'robots.txt', 'AGENTS.md', 'manifest.webmanifest', 'sync-status.yml', 'notify-upstream.yml',
   // 本仓自己发布的公开产物，允许在 README/记录里按名字引用
   'handoff-log.md', 'sync.log', 'sync-status.mjs', 'validate.mjs', 'local-sync.mjs', 'selfdescribe.mjs',
