@@ -199,7 +199,8 @@
       "updates.json 中每条 evidence 指明结论来源类型：用户决策、REST 核对、Actions 自动生成，可信度依次可追溯。",
       "读到多份不同内容时以 raw.githubusercontent.com 为准：jsDelivr 对同一 ref 缓存约 24 小时，可能返回旧版本，不能据此判定项目状态过期。",
       "新鲜度以 raw.githubusercontent.com 为准。jsDelivr 的 @main 形式对同一 ref 缓存约 24 小时，会返回旧版本；需要精确内容时用 @{commitSHA} 形式。",
-      "generatedAt 停滞只说明「没有新快照发布成功」，属于状态未知，不得推断项目进度或同步器是否存活。"
+      "generatedAt 停滞只说明「没有新快照发布成功」，属于状态未知，不得推断项目进度或同步器是否存活。",
+      "外部测试记录 ≠ 你的独立复验：请自行取得正文并比对 generatedAt 与 commit SHA，读到不一致内容时优先怀疑你所用镜像的缓存，而不是直接判定项目状态过期。"
     ],
     "accessPolicy": [
       "六个代码仓保持私有。审查代码请申请该仓只读权限（GitHub App 安装令牌或只读 fine-grained 令牌），不要要求把仓库转为公开。",
@@ -219,39 +220,17 @@
     "freshness": "status.json 的 generatedAt 表示「最近一次成功发布」的时间，不是「最近一次尝试」的时间。六仓状态有变化时立即发布；无变化时最长约 20 小时发布一次心跳。因此 generatedAt 停滞超过 20 小时，只能证明这段时间内没有成功发布新快照，无法区分同步器未运行、运行失败还是网络中断——失败明细只保留在项目所有者本机（运行日志与失败标记），本公开接口不提供。遇到停滞，正确结论是「状态未知，不可当作最新」，而不是「项目已停滞」或「同步器已停止」。",
     "independentVerification": {
       "at": "2026-12-31",
-      "method": "由一个不经过项目所有者本地网络、不使用代理的第三方数据中心网络实测（中国境内某云服务商机房，非本机网络）",
-      "result": [
-        {
-          "endpoint": "raw.githubusercontent.com/.../main/project.json",
-          "status": 200,
-          "bytes": 11171,
-          "note": "与当前 main 一致，判定为权威读法"
-        },
-        {
-          "endpoint": "yuzuki-project.github.io/yue-public/project.json",
-          "status": 200,
-          "bytes": 11171,
-          "note": "Pages 可用，约 2.3 秒"
-        },
-        {
-          "endpoint": "cdn.jsdelivr.net/...@main/project.json",
-          "status": 200,
-          "bytes": 6298,
-          "note": "命中缓存，返回旧版本，不能用于判断项目是否更新"
-        },
-        {
-          "endpoint": "cdn.jsdelivr.net/...@ba2d36a.../project.json",
-          "status": 200,
-          "bytes": 11171,
-          "note": "按 commit SHA 取，可绕过缓存"
-        },
-        {
-          "endpoint": "api.github.com/repos/Yuzuki-Project/yue-public",
-          "status": 200,
-          "note": "匿名可访问，仓库确为公开"
-        }
-      ],
-      "conclusion": "公网状态接口对匿名外部网络可稳定读取，无需凭据；此前「读不到」的反馈属于读取方本地网络或工具限制，不是仓库权限或发布故障。仍未完成的独立复验：审查方需在其自身环境取得上述 JSON 正文并比对 generatedAt。"
+      "method": "由一个不经过项目所有者本地网络、不使用代理的第三方数据中心网络实测（中国境内某云服务商机房）",
+      "conclusion": "发布链路已通，验收未闭环：公网可读性有第三方实测支撑，但审查方尚未独立读到数据。后续审查以本文件的机器口径为准，未标 verified 的能力一律按未验证处理。",
+      "verificationStatus": "partial",
+      "whatThisProves": "证明该公开仓对匿名外部网络可稳定读取，且发布内容本身正确（大小与 commit 一致）；不证明任何特定审查方能够读取。",
+      "whatThisDoesNotProve": "审查方的独立复验。其环境两次访问 raw / github.com / Pages 均未建立连接（非 404，属连接层受限，具体原因未定），因此「外部机房 200」只能作为一条可复现的外部测试记录，不能替代审查方自己取到正文并比对 generatedAt。",
+      "openAttempt": {
+        "at": "2026-12-31",
+        "by": "审查方 AI 自述",
+        "result": "再次尝试 raw 地址仍无法通过其当前访问环境取得内容",
+        "consequence": "独立复验仍未完成；在其取得正文之前，本项目不把「外部已可读取并核验」记为已完成事项。"
+      }
     },
     "schemaVersion": "1.1.0"
   }
