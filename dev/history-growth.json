@@ -1,0 +1,344 @@
+{
+  "at": "2026-12-31T15:14:58.159Z",
+  "note": "本文件解释提交数与去重 blob 数在各阶段的变化，避免把「SHA 全量重算」误读成「提交被增删」。",
+  "stages": [
+    {
+      "stage": "重写前",
+      "head": "d22841e739f504474977e3fd1a1e04282c2a8ea0",
+      "commits": 61,
+      "distinctBlobs": 56,
+      "source": "重写前只读普查"
+    },
+    {
+      "stage": "身份轮后",
+      "head": "96b06ab96b3a26a462d18ebc37fc5500c1eadcc3",
+      "commits": 61,
+      "distinctBlobs": 56,
+      "source": "重写脚本校验输出：文件内容未变（仅 author/committer 邮箱改变，因此不产生新 blob）"
+    },
+    {
+      "stage": "内容轮输入",
+      "head": "45a5ac2403ad98019725cc24afa025acd157ba9c",
+      "commits": 67,
+      "distinctBlobs": 62,
+      "source": "实测输出：内容轮开始时 main 已含身份轮之后的正常开发提交"
+    },
+    {
+      "stage": "内容轮后",
+      "head": "62558b3a642887e55da70dc2f3d9b74114745e79",
+      "commits": 67,
+      "distinctBlobs": 62,
+      "source": "实测：提交数与输入一致（67），仅 3 个 blob 内容变更、0 条提交说明变更"
+    },
+    {
+      "stage": "全历史审计时",
+      "head": "62558b3a642887e55da70dc2f3d9b74114745e79",
+      "commits": 68,
+      "distinctBlobs": 63,
+      "source": "dev/audit-history.mjs 首次成功全量输出"
+    },
+    {
+      "stage": "当前",
+      "head": "99a8c3afce436c6b3a5bfcd0b719fdc9948fabee",
+      "commits": 73,
+      "distinctBlobs": 68,
+      "source": "本轮实测"
+    }
+  ],
+  "explanation": [
+    "提交数增长全部来自重写完成后的正常开发提交（每次发布一个提交），不是重写新增或删除提交。",
+    "6 条提交发生在内容轮之后，逐条见 commitsAfterContentPass。",
+    "51 条提交在 compare 视角下位于身份轮结果之后（其中部分因内容轮再次重算 SHA，故旧 SHA 与现 SHA 不同，按 dev/history-rewrite-map.json 换算）。",
+    "去重 blob 增长 = 新增文件数 + 已有文件被修改产生的新版本；compare 统计显示该区间新增 8 个文件、修改 6 个已有文件。",
+    "因此 61→73 与 56→68 均为可解释的正常增长，不存在提交丢失：内容轮前后提交数一致，且父子关系校验通过。"
+  ],
+  "commitsAfterIdentityPass": [
+    {
+      "sha": "63290aeac274402e6927db989b496290e0f44d05",
+      "date": "2026-12-31T13:25:47Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "998829039fd01bd1facf2471017f29755b45133d",
+      "date": "2026-12-31T13:25:50Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "75c845b689db42364293410a9ff85df6865b540f",
+      "date": "2026-12-31T13:25:52Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "e9420796bc66fd18b777132ed8a68c338abc141b",
+      "date": "2026-12-31T13:25:54Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "6a49fb2971ec276b1018a438148535ba7cc94db4",
+      "date": "2026-12-31T13:28:09Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "cac51d72406430d11b951f08f3df4574f88a0de9",
+      "date": "2026-12-31T13:28:11Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "f7ecedc16bb143c5960f30b2a65b56061bf36763",
+      "date": "2026-12-31T13:28:13Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "ea57e8b974bdcd087eb2506a89f481d7c0076964",
+      "date": "2026-12-31T13:28:15Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "abaeb5add47aa7d1cdad70dc6661c8c2a1bb5e89",
+      "date": "2026-12-31T13:28:17Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "81660ab13be7f0f66332e9c20bdfa17a713cce8a",
+      "date": "2026-12-31T13:28:19Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "a572e69bd84e87433825988f39ba3b56ecfefb12",
+      "date": "2026-12-31T13:28:20Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "6f8d02e3edcf31fa983b9cc226868aad580e1a84",
+      "date": "2026-12-31T13:28:22Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "9a36aae32f1290e56c9224b85604392f39a6874d",
+      "date": "2026-12-31T13:28:24Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "58782775a43848383e20cf8f64c17bf005f83b29",
+      "date": "2026-12-31T13:28:27Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "e872c6aa6361f9ff48ccfa2db585d8d6605f0412",
+      "date": "2026-12-31T13:28:29Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "2a9c9946bb8eb1c3cf08a09f4fef3991af99f571",
+      "date": "2026-12-31T13:28:32Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "ab7cb206efbdc148c51c512e5c987c9ae916f3a0",
+      "date": "2026-12-31T13:28:34Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "48c58e28f39b844bace2406734f8b05c236e218f",
+      "date": "2026-12-31T13:28:36Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "de6dc034f8270a73c17b23a8d39bc0fa16462639",
+      "date": "2026-12-31T13:28:38Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "cb6b92462c809ade11100d660e0c3853b094108d",
+      "date": "2026-12-31T13:28:40Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "5fc0b4689a2d401851bd164f78d8376faccb32c7",
+      "date": "2026-12-31T13:28:42Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "9a36ba03870197c1cb798f795eb0ee546b1e14c2",
+      "date": "2026-12-31T13:28:45Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "bdf3ba8cb1a305208643d324a0a836ec24d201f1",
+      "date": "2026-12-31T13:28:47Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "0f95453e7143fa64bc6ab6cac7337a44461aea37",
+      "date": "2026-12-31T13:28:49Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "e8506b72ac4680b1e22947381fc3d9975f4a0a8b",
+      "date": "2026-12-31T13:28:53Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "ca32d5596bff4cb098c486464a775390b62f8f8b",
+      "date": "2026-12-31T13:28:56Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "f1f1f6597726f5bb8416175cfbba28a4aac3f6eb",
+      "date": "2026-12-31T13:28:59Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "c70386002504f55bcc542d204fb7e4124615c6dd",
+      "date": "2026-12-31T13:29:02Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "abf0ae92ab67c0d179c32b46f56019f091309c3d",
+      "date": "2026-12-31T13:29:04Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "6f85ea90fc83c27822c34da219b37a5b6324287c",
+      "date": "2026-12-31T13:29:07Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "94e37b7dfad6577f21badfb7fab43b53874266c3",
+      "date": "2026-12-31T13:29:09Z",
+      "firstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
+    },
+    {
+      "sha": "f417ef3449d7286947e3f397a7310f7f9edaa33e",
+      "date": "2026-12-31T13:30:20Z",
+      "firstLine": "docs(notes): 记录全量发布与远端回读审计"
+    },
+    {
+      "sha": "9e7c73f9e94e674ac870841cc32f9ed7a1a3e849",
+      "date": "2026-12-31T14:01:54Z",
+      "firstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
+    },
+    {
+      "sha": "162fab0a005bcab9a076b316f9b0dbe94e242316",
+      "date": "2026-12-31T14:01:56Z",
+      "firstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
+    },
+    {
+      "sha": "9ef6c5e9466129bbb2ddf748067dae2b01473457",
+      "date": "2026-12-31T14:01:58Z",
+      "firstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
+    },
+    {
+      "sha": "8e4e8ffc9c4d826c1e784ff266ef0a310d3fd7e1",
+      "date": "2026-12-31T14:02:01Z",
+      "firstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
+    },
+    {
+      "sha": "2eec5a760165acf3bad88b7fe5293ea4f99d329b",
+      "date": "2026-12-31T14:03:04Z",
+      "firstLine": "docs(dev): 记录脚本表述与公开披露边界对齐"
+    },
+    {
+      "sha": "3c05771bdb865a56461a87842f7b55a68796b8c8",
+      "date": "2026-12-31T14:04:18Z",
+      "firstLine": "docs(notes): 第四轮披露边界与基线快照记录"
+    },
+    {
+      "sha": "20b802cd11648b6424bbcdb4f2d8e2a51830ede1",
+      "date": "2026-12-31T14:04:48Z",
+      "firstLine": "fix(validate): 白名单补入仓自产 manifest.json"
+    },
+    {
+      "sha": "3453b3ed4ce7cf695d1c4868dfc7a254e3b49845",
+      "date": "2026-12-31T14:33:59Z",
+      "firstLine": "docs: 补丁交付约定入仓 + 历史身份重写映射与复核"
+    },
+    {
+      "sha": "99823e559417d77e9ac6237e5890a0e2e3b69e04",
+      "date": "2026-12-31T14:34:07Z",
+      "firstLine": "docs: 补丁交付约定入仓 + 历史身份重写映射与复核"
+    },
+    {
+      "sha": "3b7270c3c1faed6f7163d17d3c16a4235d9fa0d4",
+      "date": "2026-12-31T14:34:29Z",
+      "firstLine": "docs: 补丁交付约定入仓 + 历史身份重写映射与复核"
+    },
+    {
+      "sha": "d92a1ca8c913f3b426b1291df89bae5c8cdffddc",
+      "date": "2026-12-31T14:34:35Z",
+      "firstLine": "docs: 补丁交付约定入仓 + 历史身份重写映射与复核"
+    },
+    {
+      "sha": "2ecbbeeda091daec138496cf49261b76bb1fe989",
+      "date": "2026-12-31T14:34:42Z",
+      "firstLine": "docs: 补丁交付约定入仓 + 历史身份重写映射与复核"
+    },
+    {
+      "sha": "62558b3a642887e55da70dc2f3d9b74114745e79",
+      "date": "2026-12-31T14:41:08Z",
+      "firstLine": "fix(audit): 检测规则移出仓外，审计器自身不再内嵌真实标识"
+    },
+    {
+      "sha": "f8d78dc06b1c677d4a17e465c3a82e575f42b7bf",
+      "date": "2026-12-31T14:50:07Z",
+      "firstLine": "fix(audit): 修正仓外规则文件的加载方式（数组不是键值表）"
+    },
+    {
+      "sha": "9f17a9ceb2ecb0a63c61e4e4b80d975544dec88b",
+      "date": "2026-12-31T14:56:13Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "6a4ae245d73081587266f0c832529322d960099e",
+      "date": "2026-12-31T14:56:19Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "d465f0b34560a25b9811c0d2d7f170208bbc1144",
+      "date": "2026-12-31T14:56:25Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "5255244a8f62b78f7d15c0934ad0b5b3f873c59b",
+      "date": "2026-12-31T14:56:32Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "99a8c3afce436c6b3a5bfcd0b719fdc9948fabee",
+      "date": "2026-12-31T14:56:37Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    }
+  ],
+  "commitsAfterContentPass": [
+    {
+      "sha": "f8d78dc06b1c677d4a17e465c3a82e575f42b7bf",
+      "date": "2026-12-31T14:50:07Z",
+      "firstLine": "fix(audit): 修正仓外规则文件的加载方式（数组不是键值表）"
+    },
+    {
+      "sha": "9f17a9ceb2ecb0a63c61e4e4b80d975544dec88b",
+      "date": "2026-12-31T14:56:13Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "6a4ae245d73081587266f0c832529322d960099e",
+      "date": "2026-12-31T14:56:19Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "d465f0b34560a25b9811c0d2d7f170208bbc1144",
+      "date": "2026-12-31T14:56:25Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "5255244a8f62b78f7d15c0934ad0b5b3f873c59b",
+      "date": "2026-12-31T14:56:32Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    },
+    {
+      "sha": "99a8c3afce436c6b3a5bfcd0b719fdc9948fabee",
+      "date": "2026-12-31T14:56:37Z",
+      "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
+    }
+  ]
+}
