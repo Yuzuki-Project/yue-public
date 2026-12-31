@@ -17,7 +17,12 @@ const GENERIC = {
 const LOCAL = 'D:/yue-pw/.pii.json';
 let EXTRA = {};
 if (fs.existsSync(LOCAL)) {
-  EXTRA = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(LOCAL, 'utf8'))).map(([k, v]) => [k, new RegExp(v, 'g')]));
+  // 仓外规则文件是数组 [{find,to}]，这里只取 find 作为检测规则；不能按对象键名构造正则
+  const arr = JSON.parse(fs.readFileSync(LOCAL, 'utf8'));
+  for (const r of (Array.isArray(arr) ? arr : [])) {
+    if (!r || !r.find) continue;
+    EXTRA['项目专属标识:' + Object.keys(EXTRA).length] = new RegExp(r.find, 'g');
+  }
 }
 const PATTERNS = { ...GENERIC, ...EXTRA };
 
