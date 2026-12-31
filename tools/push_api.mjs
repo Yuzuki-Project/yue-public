@@ -60,7 +60,12 @@ const nc = await gh(`/repos/${ORG}/${REPO}/git/commits`, {
   body: {
     message: 'feat: 六仓状态自动同步（生成器 + 验收器 + 自述规则；修复内部路径泄漏与过期文案）',
     parents: [oldCommit], tree: nt.sha,
-    author: { name: 'yellow-yel', email: '165905514+yellow-yel@users.noreply.github.com', date: new Date().toISOString() }
+    // 公开仓不写个人邮箱：默认用 GitHub noreply，需要署名时由环境变量注入
+    author: {
+      name: process.env.COMMIT_NAME || 'yue-sync',
+      email: process.env.COMMIT_EMAIL || 'yue-sync@users.noreply.github.com',
+      date: new Date().toISOString()
+    }
   }
 });
 let head = (await gh(`/repos/${ORG}/${REPO}/git/refs/heads/main`, {
