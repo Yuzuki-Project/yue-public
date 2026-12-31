@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-31",
+    "type": "verify",
+    "title": "公网状态接口取得第三方网络可读性证据，并收紧「新鲜度」判定口径",
+    "detail": "在一个不使用代理的外部数据中心网络实测：raw 与 Pages 返回当前 main 的 11171 字节内容，jsDelivr 的 @main 形式返回 6298 字节的缓存旧版，按 commit SHA 取则回到 11171 字节。据此把 raw 定为权威读法，并把 jsDelivr 标为可能过期的镜像。同时采纳审查方意见：generatedAt 停滞超过 20 小时只代表「没有成功发布新快照」，属于状态未知，不能推断同步器未运行或项目停滞；失败明细留在所有者本机，不进入公开接口。",
+    "evidence": "不经过本机的第三方网络 curl 实测（状态码/字节数/耗时见 project.json 的 readThisFirst.independentVerification），属独立于本机的可复现观察，非人工叙述。"
+  },
+  {
+    "date": "2026-12-31",
     "type": "sync",
     "title": "接入自动同步：六仓状态改为机器生成",
     "detail": "首次由 Actions 生成公开状态快照，此后不再依赖人工编辑 project.json / updates.json。",
