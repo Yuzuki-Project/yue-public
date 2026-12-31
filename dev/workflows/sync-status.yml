@@ -1,0 +1,109 @@
+name: sync-status
+# 由月公开状态同步：读取六仓元数据 → 生成 JSON → 验收 → 提交
+# 触发来源：
+#   1) 六个私有仓 push 时发来 repository_dispatch（秒级）
+#   2) 每 15 分钟定时兜底（防止信号丢失）
+#   3) 本仓自身 push / 手动
+on:
+  repository_dispatch:
+    types: [yue-repo-push]
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/sync-status.yml'
+      - 'project.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-status
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    # 闸门：App 凭据未配置时整条跳过（绿色 skipped），绝不把线上数据刷成 stale 假象。
+    # 配好三个 secrets 后自动开始生效。
+    if: ${{ secrets.YUE_APP_ID != '' && secrets.YUE_APP_INSTALLATION_ID != '' && secrets.YUE_APP_PRIVATE_KEY_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # 首选 GitHub App：装到六个仓，私有仓只给「只读元数据」，本仓给「内容写入」
+      # App 未配置时自动退回 GITHUB_TOKEN，此时只能读到公开仓，私有仓会被标为 stale 而不是伪造
+      - name: 取得同步凭据
+        id: tok
+        env:
+          APP_ID: ${{ secrets.YUE_APP_ID }}
+          APP_INSTALL: ${{ secrets.YUE_APP_INSTALLATION_ID }}
+          APP_KEY_B64: ${{ secrets.YUE_APP_PRIVATE_KEY_B64 }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$APP_INSTALL" ] && [ -n "$APP_KEY_B64" ]; then
+            echo "$APP_KEY_B64" | base64 -d > /tmp/app.pem
+            JWT=$(node tools/app-jwt.mjs /tmp/app.pem "$APP_ID")
+            INST=$(curl -sS -X POST "https://api.github.com/app/installations/$APP_INSTALL/access_tokens" \
+              -H "Authorization: Bearer $JWT" -H 'Accept: application/vnd.github+json' \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).token||"")}catch(e){console.log("")}})')
+            rm -f /tmp/app.pem
+            if [ -n "$INST" ]; then echo "token=$INST" >> "$GITHUB_OUTPUT"; echo "使用 GitHub App 短期令牌"; exit 0; fi
+            echo "App 令牌换取失败，退回 GITHUB_TOKEN"
+          fi
+          echo "token=$GITHUB_TOKEN" >> "$GITHUB_OUTPUT"
+          echo "使用内置 GITHUB_TOKEN（私有仓读不到会如实标记）"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 生成快照到 build/
+        run: node tools/sync-status.mjs --out build
+        env:
+          SYNC_TOKEN: ${{ steps.tok.outputs.token }}
+
+      - name: 验收 build/
+        id: val
+        continue-on-error: true
+        run: node tools/validate.mjs build
+
+      # 验收通过才覆盖线上数据；不通过则保留上一次有效版本，只写失败标记
+      - name: 应用结果
+        run: |
+          if [ "${{ steps.val.outcome }}" = "success" ]; then
+            cp build/status.json build/project.json build/updates.json .
+            echo "mode=ok" >> "$GITHUB_OUTPUT"
+          else
+            node tools/sync-status.mjs --failure-note --out .
+            echo "mode=fail" >> "$GITHUB_OUTPUT"
+            echo "::warning::验收未通过，已保留上一次有效数据并标记同步失败"
+          fi
+
+      - name: 提交
+        run: |
+          git config user.name 'yue-sync-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add status.json project.json updates.json
+          if git diff --cached --quiet; then echo "无变化，跳过提交"; exit 0; fi
+          git commit -m "chore(status): 自动同步六仓状态 (${{ steps.appresult.outputs.mode || steps.val.outcome }})"
+          git push
+
+      - name: 摘要
+        if: always()
+        run: |
+          echo '### 由月状态同步' >> "$GITHUB_STEP_SUMMARY"
+          echo "- 触发：\`${{ github.event_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 验收：\`${{ steps.val.outcome }}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f status.json ]; then
+            node -e 'const s=require("./status.json");console.log("- syncOk: `"+s.syncOk+"`");console.log("- 生成时间: `"+s.generatedAt+"`");(s.repos||[]).forEach(r=>console.log(`  - ${r.name}: ${r.syncStatus} ${r.shortSha||"-"} ${r.fileCount!=null?r.fileCount+" 文件":""}`));' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # 连续失败要有地方能看见，不能静默
+      - name: 失败告警
+        if: steps.val.outcome == 'failure'
+        run: |
+          echo "同步失败：详见本次运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          echo "status.json 已标记 syncOk=false，上一次有效数据保持不变"
