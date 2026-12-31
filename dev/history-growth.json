@@ -340,5 +340,14 @@
       "date": "2026-12-31T14:56:37Z",
       "firstLine": "chore(security): 合并两轮重写映射与全历史复扫结果；修正过期表述"
     }
-  ]
+  ],
+  "latestAudit": {
+    "head": "99a8c3a",
+    "commits": 76,
+    "distinctBlobs": 70,
+    "at": "2026-12-31",
+    "source": "dev/audit-history.mjs 全历史审计输出"
+  },
+  "headAfterPublish": "340bf99",
+  "driftNote": "提交数与 blob 数随每次发布递增，各 stage 记录的是该次实测瞬间值，比较时以 head 为准。"
 }
