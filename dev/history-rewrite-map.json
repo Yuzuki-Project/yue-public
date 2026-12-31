@@ -1,332 +1,407 @@
 {
-  "at": "2026-12-31T14:30:07.162Z",
-  "reason": "清除提交元数据与一个旧版本文件中的个人邮箱；保留提交数量、顺序、父子关系、说明、日期与各版本内容",
-  "oldHead": "d22841e739f504474977e3fd1a1e04282c2a8ea0",
-  "newHead": "96b06ab96b3a26a462d18ebc37fc5500c1eadcc3",
-  "replacedIn": {
-    "commits": 2,
-    "blobVersions": 1
-  },
-  "verification": {
-    "at": "2026-12-31T14:32:52.082Z",
-    "newHead": "96b06ab96b3a26a462d18ebc37fc5500c1eadcc3",
-    "commitCount": 61,
-    "emailInMetadata": 0,
-    "messageMismatch": 0,
-    "parentCountMismatch": 0,
-    "pathSetMismatch": 0,
-    "distinctBlobs": 56,
-    "emailInBlobContent": [],
-    "oldCommitsStillReachable": [
-      "fea9149",
-      "cc045b2",
-      "d22841e"
-    ]
+  "at": "2026-12-31T14:56:09.022Z",
+  "passes": [
+    {
+      "name": "identity",
+      "from": "d22841e739f504474977e3fd1a1e04282c2a8ea0",
+      "to": "96b06ab96b3a26a462d18ebc37fc5500c1eadcc3",
+      "what": "替换提交 author/committer 中的个人邮箱为 GitHub noreply；因父哈希变化，全部 commit SHA 重算",
+      "commits": 61
+    },
+    {
+      "name": "content",
+      "from": "45a5ac2403ad98019725cc24afa025acd157ba9c",
+      "to": "62558b3a642887e55da70dc2f3d9b74114745e79",
+      "what": "清除历史文件版本与提交说明中的个人标识、分享码字面量、权限范围字样；提交数、顺序、父子关系、说明结构、日期与各版本文件树结构保持不变",
+      "commits": 67,
+      "blobsChanged": 3,
+      "messagesChanged": 0
+    }
+  ],
+  "invariant": "重写只改身份与个别文件版本内容，不压缩历史、不删除提交；旧 SHA 一律通过本表映射到新 SHA。",
+  "postRewriteAudit": {
+    "commits": 68,
+    "distinctBlobs": 63,
+    "rules": [
+      "GitHub令牌",
+      "私钥块",
+      "云访问密钥",
+      "权限范围字样",
+      "本机用户目录或内网地址",
+      "非匿名邮箱",
+      "项目专属标识:0",
+      "项目专属标识:1",
+      "项目专属标识:2",
+      "项目专属标识:3"
+    ],
+    "hits": 0,
+    "conclusion": "提交元数据与全部历史文件版本 0 处敏感项"
   },
   "mapping": [
     {
-      "old": "fea9149a1406f94e819e6673090b0c043df0a543",
-      "new": "73dc39dadc3d342f81bb8f0c2dc812ece08b2f72",
+      "beforeRewrite": "fea9149a1406f94e819e6673090b0c043df0a543",
+      "afterIdentityPass": "73dc39dadc3d342f81bb8f0c2dc812ece08b2f72",
+      "afterContentPass": "73dc39dadc3d342f81bb8f0c2dc812ece08b2f72",
       "messageFirstLine": "接入真实仓库数据并发布公开工作台"
     },
     {
-      "old": "cc045b28284869a6509b5dd175d6b2c7e0ea2ae7",
-      "new": "32ae0615d5136f69c046007326ca7cf917a58a7f",
+      "beforeRewrite": "cc045b28284869a6509b5dd175d6b2c7e0ea2ae7",
+      "afterIdentityPass": "32ae0615d5136f69c046007326ca7cf917a58a7f",
+      "afterContentPass": "32ae0615d5136f69c046007326ca7cf917a58a7f",
       "messageFirstLine": "feat: 六仓状态自动同步（生成器 + 验收器 + 自述规则；修复内部路径泄漏与过期文案）"
     },
     {
-      "old": "920b84c432dfcbf8acccdf9d8df6f5223316dd89",
-      "new": "ccca9ab3ae548009755ca8dac7696906fb085b2a",
+      "beforeRewrite": "920b84c432dfcbf8acccdf9d8df6f5223316dd89",
+      "afterIdentityPass": "ccca9ab3ae548009755ca8dac7696906fb085b2a",
+      "afterContentPass": "ccca9ab3ae548009755ca8dac7696906fb085b2a",
       "messageFirstLine": "chore: 本机自动同步器（Actions 前的过渡执行体）"
     },
     {
-      "old": "0bcf9115fe9388ffd80a4f5e278af90cc00d2bfc",
-      "new": "ec5981c936bd74264969bae2ee145348c0af89aa",
+      "beforeRewrite": "0bcf9115fe9388ffd80a4f5e278af90cc00d2bfc",
+      "afterIdentityPass": "ec5981c936bd74264969bae2ee145348c0af89aa",
+      "afterContentPass": "ec5981c936bd74264969bae2ee145348c0af89aa",
       "messageFirstLine": "fix: 计划任务继承的死代理环境变量在本脚本内清除"
     },
     {
-      "old": "a3213cbcc75c33623d250c671362226f7aa8e02a",
-      "new": "c8cbb1cb7547f9e2baeb5aef48ecbb11de9cef1b",
+      "beforeRewrite": "a3213cbcc75c33623d250c671362226f7aa8e02a",
+      "afterIdentityPass": "c8cbb1cb7547f9e2baeb5aef48ecbb11de9cef1b",
+      "afterContentPass": "c8cbb1cb7547f9e2baeb5aef48ecbb11de9cef1b",
       "messageFirstLine": "docs: 明确读取优先级与心跳语义，避免外部AI误判过期"
     },
     {
-      "old": "ba2d36a1a548bb397c9d3f88f06c7b21e94e7ff4",
-      "new": "35187a9fe02fd7d0e38518b752ee700642018b4c",
+      "beforeRewrite": "ba2d36a1a548bb397c9d3f88f06c7b21e94e7ff4",
+      "afterIdentityPass": "35187a9fe02fd7d0e38518b752ee700642018b4c",
+      "afterContentPass": "35187a9fe02fd7d0e38518b752ee700642018b4c",
       "messageFirstLine": "docs: 明确读取优先级与心跳语义，避免外部AI误判过期"
     },
     {
-      "old": "0532a0db6c25bb9f8a3f5cd09f9b0ec91becaffc",
-      "new": "da7d340ea1784740283ff35b023c472a132054ea",
+      "beforeRewrite": "0532a0db6c25bb9f8a3f5cd09f9b0ec91becaffc",
+      "afterIdentityPass": "da7d340ea1784740283ff35b023c472a132054ea",
+      "afterContentPass": "da7d340ea1784740283ff35b023c472a132054ea",
       "messageFirstLine": "docs(status): 收紧新鲜度判定口径；记入第三方网络可读性实测"
     },
     {
-      "old": "0339e29633b61b89468cc27febe0548699fbc9cb",
-      "new": "e6554b3d37ab3a0ed136104b147df4c208712e7a",
+      "beforeRewrite": "0339e29633b61b89468cc27febe0548699fbc9cb",
+      "afterIdentityPass": "e6554b3d37ab3a0ed136104b147df4c208712e7a",
+      "afterContentPass": "e6554b3d37ab3a0ed136104b147df4c208712e7a",
       "messageFirstLine": "docs(status): 收紧新鲜度判定口径；记入第三方网络可读性实测"
     },
     {
-      "old": "3017b72491b42c5b80d208240c38a84971348671",
-      "new": "355d697d932d529b43a89fa297b2f6feb01a05b6",
+      "beforeRewrite": "3017b72491b42c5b80d208240c38a84971348671",
+      "afterIdentityPass": "355d697d932d529b43a89fa297b2f6feb01a05b6",
+      "afterContentPass": "355d697d932d529b43a89fa297b2f6feb01a05b6",
       "messageFirstLine": "docs(status): 收紧新鲜度判定口径；记入第三方网络可读性实测"
     },
     {
-      "old": "5a74bd6976634f844324343e566e25d8482f0392",
-      "new": "fc91c0f8d0d090a34e7dc5087b4f9805b548b038",
+      "beforeRewrite": "5a74bd6976634f844324343e566e25d8482f0392",
+      "afterIdentityPass": "fc91c0f8d0d090a34e7dc5087b4f9805b548b038",
+      "afterContentPass": "fc91c0f8d0d090a34e7dc5087b4f9805b548b038",
       "messageFirstLine": "docs(status): 复验降级为 partial，标明外部测试记录与独立复验的边界"
     },
     {
-      "old": "547e8ef9f081a877a90db55534bcf0451eba83f1",
-      "new": "6cdb0b3746a4ee1605bb1bf3c2975f859af3335d",
+      "beforeRewrite": "547e8ef9f081a877a90db55534bcf0451eba83f1",
+      "afterIdentityPass": "6cdb0b3746a4ee1605bb1bf3c2975f859af3335d",
+      "afterContentPass": "6cdb0b3746a4ee1605bb1bf3c2975f859af3335d",
       "messageFirstLine": "docs(status): 复验降级为 partial，标明外部测试记录与独立复验的边界"
     },
     {
-      "old": "b863bc4a8735e7ddfcea946f49251e1ea1d638be",
-      "new": "514e2d0ef74ed7e38d822ec111a16644d2d65695",
+      "beforeRewrite": "b863bc4a8735e7ddfcea946f49251e1ea1d638be",
+      "afterIdentityPass": "514e2d0ef74ed7e38d822ec111a16644d2d65695",
+      "afterContentPass": "514e2d0ef74ed7e38d822ec111a16644d2d65695",
       "messageFirstLine": "docs(status): 复验降级为 partial，标明外部测试记录与独立复验的边界"
     },
     {
-      "old": "dc1750c5f060a206f38fd8419bb210467d3a0cfc",
-      "new": "3db51576888081c97f20ffa5fe38646397016f5e",
+      "beforeRewrite": "dc1750c5f060a206f38fd8419bb210467d3a0cfc",
+      "afterIdentityPass": "3db51576888081c97f20ffa5fe38646397016f5e",
+      "afterContentPass": "3db51576888081c97f20ffa5fe38646397016f5e",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "0795205d6d7bf7ddaf883881988d297229860a29",
-      "new": "400de837e96a25f3e6990ad7e0b04eb858a7f106",
+      "beforeRewrite": "0795205d6d7bf7ddaf883881988d297229860a29",
+      "afterIdentityPass": "400de837e96a25f3e6990ad7e0b04eb858a7f106",
+      "afterContentPass": "400de837e96a25f3e6990ad7e0b04eb858a7f106",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "21d28d1fb45894fe8f7c8b53d7273dad3f31fb29",
-      "new": "c232d383ea6ccb4a6da426b7c1cf63d9a6103e11",
+      "beforeRewrite": "21d28d1fb45894fe8f7c8b53d7273dad3f31fb29",
+      "afterIdentityPass": "c232d383ea6ccb4a6da426b7c1cf63d9a6103e11",
+      "afterContentPass": "c232d383ea6ccb4a6da426b7c1cf63d9a6103e11",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "0e94c82332a86597ba8a4c61c37c88545d22973d",
-      "new": "790da04e622fb50bd42587b48be2c898e4a85c56",
+      "beforeRewrite": "0e94c82332a86597ba8a4c61c37c88545d22973d",
+      "afterIdentityPass": "790da04e622fb50bd42587b48be2c898e4a85c56",
+      "afterContentPass": "790da04e622fb50bd42587b48be2c898e4a85c56",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "de32d81c004eb0b786ea651a8593b4736cbced60",
-      "new": "40198cc35e1a951cd87171c75f9a2845bfc72417",
+      "beforeRewrite": "de32d81c004eb0b786ea651a8593b4736cbced60",
+      "afterIdentityPass": "40198cc35e1a951cd87171c75f9a2845bfc72417",
+      "afterContentPass": "40198cc35e1a951cd87171c75f9a2845bfc72417",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "1f0cc3c07b4d1fb909a42720b66f712f6455af46",
-      "new": "f69abebcd2680d99daa690c23a00e678c0f51be4",
+      "beforeRewrite": "1f0cc3c07b4d1fb909a42720b66f712f6455af46",
+      "afterIdentityPass": "f69abebcd2680d99daa690c23a00e678c0f51be4",
+      "afterContentPass": "f69abebcd2680d99daa690c23a00e678c0f51be4",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "addf23224237fcd6714834fa3833d7dd023a5c11",
-      "new": "37eaf1c66e785b27e807924a6012af260a7c28a1",
+      "beforeRewrite": "addf23224237fcd6714834fa3833d7dd023a5c11",
+      "afterIdentityPass": "37eaf1c66e785b27e807924a6012af260a7c28a1",
+      "afterContentPass": "37eaf1c66e785b27e807924a6012af260a7c28a1",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "b9977b14eb55a516575fa8e7090413c9852119c2",
-      "new": "af82f29deb3044c8094c438b023dab860a329cf5",
+      "beforeRewrite": "b9977b14eb55a516575fa8e7090413c9852119c2",
+      "afterIdentityPass": "af82f29deb3044c8094c438b023dab860a329cf5",
+      "afterContentPass": "af82f29deb3044c8094c438b023dab860a329cf5",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "7729d0f05110208c025157040737e071028b7592",
-      "new": "76190f735a731704b2d264a5c1fdd8dd9b4e476c",
+      "beforeRewrite": "7729d0f05110208c025157040737e071028b7592",
+      "afterIdentityPass": "76190f735a731704b2d264a5c1fdd8dd9b4e476c",
+      "afterContentPass": "76190f735a731704b2d264a5c1fdd8dd9b4e476c",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "5c8cb8d85ba6ce18659fde9c3ade51366bf492ee",
-      "new": "a6f40e23807850a69708f98407e27c529073c6a7",
+      "beforeRewrite": "5c8cb8d85ba6ce18659fde9c3ade51366bf492ee",
+      "afterIdentityPass": "a6f40e23807850a69708f98407e27c529073c6a7",
+      "afterContentPass": "a6f40e23807850a69708f98407e27c529073c6a7",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "d85e56b53d9a4b8ccb762367fd7b53fb4052defa",
-      "new": "6808cecb532c391dee60ddcb4374e9506fdbccff",
+      "beforeRewrite": "d85e56b53d9a4b8ccb762367fd7b53fb4052defa",
+      "afterIdentityPass": "6808cecb532c391dee60ddcb4374e9506fdbccff",
+      "afterContentPass": "63290aeac274402e6927db989b496290e0f44d05",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "acd329b3a9093651b7c6f66f4855ad8bde68ed75",
-      "new": "5d2600a0f6f0d3018801ddd47ed77758c81f5817",
+      "beforeRewrite": "acd329b3a9093651b7c6f66f4855ad8bde68ed75",
+      "afterIdentityPass": "5d2600a0f6f0d3018801ddd47ed77758c81f5817",
+      "afterContentPass": "998829039fd01bd1facf2471017f29755b45133d",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "98de9a930fb02494314ebd569ae8152acd5b6276",
-      "new": "a162c9c6acf8c702125b92f78259f82321540846",
+      "beforeRewrite": "98de9a930fb02494314ebd569ae8152acd5b6276",
+      "afterIdentityPass": "a162c9c6acf8c702125b92f78259f82321540846",
+      "afterContentPass": "75c845b689db42364293410a9ff85df6865b540f",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "ccb76b5dc6bede6f82a1d5bf4bf0c90b3865ae4c",
-      "new": "be3257aa298b1de6c9f8db4630170900a63f245e",
+      "beforeRewrite": "ccb76b5dc6bede6f82a1d5bf4bf0c90b3865ae4c",
+      "afterIdentityPass": "be3257aa298b1de6c9f8db4630170900a63f245e",
+      "afterContentPass": "e9420796bc66fd18b777132ed8a68c338abc141b",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "b615691d95a9a1971a04c94de95767a65776db4c",
-      "new": "446e4c945192462ef870fad3959f7f5f6c69e1cb",
+      "beforeRewrite": "b615691d95a9a1971a04c94de95767a65776db4c",
+      "afterIdentityPass": "446e4c945192462ef870fad3959f7f5f6c69e1cb",
+      "afterContentPass": "6a49fb2971ec276b1018a438148535ba7cc94db4",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "1949aa7112625a8e7313652bd87f4dcbca3edb06",
-      "new": "d644fe079af4bd5f0d4ac679d463b6111580f3bf",
+      "beforeRewrite": "1949aa7112625a8e7313652bd87f4dcbca3edb06",
+      "afterIdentityPass": "d644fe079af4bd5f0d4ac679d463b6111580f3bf",
+      "afterContentPass": "cac51d72406430d11b951f08f3df4574f88a0de9",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "07b331edede9a27ec40b35eb751a6cdf2a6e2e3d",
-      "new": "20789aa985137e21af6c38562f77ee68ed55c78d",
+      "beforeRewrite": "07b331edede9a27ec40b35eb751a6cdf2a6e2e3d",
+      "afterIdentityPass": "20789aa985137e21af6c38562f77ee68ed55c78d",
+      "afterContentPass": "f7ecedc16bb143c5960f30b2a65b56061bf36763",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "62e93e5b61352be8adcf201cca45cbb4e5fdc836",
-      "new": "e96cd3b307156ec56ad5f787599e78558d881681",
+      "beforeRewrite": "62e93e5b61352be8adcf201cca45cbb4e5fdc836",
+      "afterIdentityPass": "e96cd3b307156ec56ad5f787599e78558d881681",
+      "afterContentPass": "ea57e8b974bdcd087eb2506a89f481d7c0076964",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "959c14c97269ae1198a3682818ae5ab2b8553224",
-      "new": "f33a5afc98ae19ab94c39123c01094eff4c19f05",
+      "beforeRewrite": "959c14c97269ae1198a3682818ae5ab2b8553224",
+      "afterIdentityPass": "f33a5afc98ae19ab94c39123c01094eff4c19f05",
+      "afterContentPass": "abaeb5add47aa7d1cdad70dc6661c8c2a1bb5e89",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "0b1ef22eba3f05568ef616e43e5829070674842f",
-      "new": "939f672b5889d444e1e793e6b7c8bb2bf8fc37bb",
+      "beforeRewrite": "0b1ef22eba3f05568ef616e43e5829070674842f",
+      "afterIdentityPass": "939f672b5889d444e1e793e6b7c8bb2bf8fc37bb",
+      "afterContentPass": "81660ab13be7f0f66332e9c20bdfa17a713cce8a",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "f2386999259ddefe21ffebfef8bed256a9701420",
-      "new": "ad0ee06adbaf5d4dc5e8c95047250aa762ea4426",
+      "beforeRewrite": "f2386999259ddefe21ffebfef8bed256a9701420",
+      "afterIdentityPass": "ad0ee06adbaf5d4dc5e8c95047250aa762ea4426",
+      "afterContentPass": "a572e69bd84e87433825988f39ba3b56ecfefb12",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "ece4999435e9fbfb3a67b4e5bf4980fce8d97647",
-      "new": "90e261afebcd7ebf45d06069c69119cb99dd87aa",
+      "beforeRewrite": "ece4999435e9fbfb3a67b4e5bf4980fce8d97647",
+      "afterIdentityPass": "90e261afebcd7ebf45d06069c69119cb99dd87aa",
+      "afterContentPass": "6f8d02e3edcf31fa983b9cc226868aad580e1a84",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "5d9e55a0490027aa4dedde039bef253936d3d855",
-      "new": "93ab03c2f9591be550d8fdc20c7e33831330a6e3",
+      "beforeRewrite": "5d9e55a0490027aa4dedde039bef253936d3d855",
+      "afterIdentityPass": "93ab03c2f9591be550d8fdc20c7e33831330a6e3",
+      "afterContentPass": "9a36aae32f1290e56c9224b85604392f39a6874d",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "2ab0d714cb5dc5d375695233ac9a6cac589a8f2d",
-      "new": "c978fd48a3e7a088772fd142a28f2fdd48d8abb2",
+      "beforeRewrite": "2ab0d714cb5dc5d375695233ac9a6cac589a8f2d",
+      "afterIdentityPass": "c978fd48a3e7a088772fd142a28f2fdd48d8abb2",
+      "afterContentPass": "58782775a43848383e20cf8f64c17bf005f83b29",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "23e330b66c43d2ad0d54eb6cb2b82eb10d2460a8",
-      "new": "02bc1fd0d7bdc54c38c3a50045ec22c3c84643b9",
+      "beforeRewrite": "23e330b66c43d2ad0d54eb6cb2b82eb10d2460a8",
+      "afterIdentityPass": "02bc1fd0d7bdc54c38c3a50045ec22c3c84643b9",
+      "afterContentPass": "e872c6aa6361f9ff48ccfa2db585d8d6605f0412",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "ca6c8efac6ace48a0d6c777b133bab7764e4b119",
-      "new": "e13aa2eadd59e133999e12594a46093969cc6618",
+      "beforeRewrite": "ca6c8efac6ace48a0d6c777b133bab7764e4b119",
+      "afterIdentityPass": "e13aa2eadd59e133999e12594a46093969cc6618",
+      "afterContentPass": "2a9c9946bb8eb1c3cf08a09f4fef3991af99f571",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "a72041493209863170ccf0ca7507b760ae888312",
-      "new": "6c1877714d296c65ba607ee26ac6ac408faa23ae",
+      "beforeRewrite": "a72041493209863170ccf0ca7507b760ae888312",
+      "afterIdentityPass": "6c1877714d296c65ba607ee26ac6ac408faa23ae",
+      "afterContentPass": "ab7cb206efbdc148c51c512e5c987c9ae916f3a0",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "edfe5d1899066493744eb1e1fef032be4ddd7849",
-      "new": "9d3884cbe19bbe8698fb637a50e8e2b2c47bf13b",
+      "beforeRewrite": "edfe5d1899066493744eb1e1fef032be4ddd7849",
+      "afterIdentityPass": "9d3884cbe19bbe8698fb637a50e8e2b2c47bf13b",
+      "afterContentPass": "48c58e28f39b844bace2406734f8b05c236e218f",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "67ab618a7f806f639e35b1ba9e808f068d03454b",
-      "new": "fa2c921bfd4f8510fdfb206081ff83f6644c5b2f",
+      "beforeRewrite": "67ab618a7f806f639e35b1ba9e808f068d03454b",
+      "afterIdentityPass": "fa2c921bfd4f8510fdfb206081ff83f6644c5b2f",
+      "afterContentPass": "de6dc034f8270a73c17b23a8d39bc0fa16462639",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "624619e045dd5b57ed0f4d810feae2a7c07e7637",
-      "new": "aa9f59ba42af67e0f8fd452e53a82f0b1b8c93d3",
+      "beforeRewrite": "624619e045dd5b57ed0f4d810feae2a7c07e7637",
+      "afterIdentityPass": "aa9f59ba42af67e0f8fd452e53a82f0b1b8c93d3",
+      "afterContentPass": "cb6b92462c809ade11100d660e0c3853b094108d",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "a770c3642f1177ce05d59557bc6d500c9bbf1096",
-      "new": "de55ca4cd7b61a3f97ed3f8b25a43c809700f27c",
+      "beforeRewrite": "a770c3642f1177ce05d59557bc6d500c9bbf1096",
+      "afterIdentityPass": "de55ca4cd7b61a3f97ed3f8b25a43c809700f27c",
+      "afterContentPass": "5fc0b4689a2d401851bd164f78d8376faccb32c7",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "8cb3b777e26410a400234b9b8092efcb3b485948",
-      "new": "69ba7bd35656e5a9c438295166874c28ee474d2d",
+      "beforeRewrite": "8cb3b777e26410a400234b9b8092efcb3b485948",
+      "afterIdentityPass": "69ba7bd35656e5a9c438295166874c28ee474d2d",
+      "afterContentPass": "9a36ba03870197c1cb798f795eb0ee546b1e14c2",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "67d79dcc6d8d98b1ff3e2159ae5b1c5c44fe6e0f",
-      "new": "fa96a1baf70f6d4c797c49bab8df6c6336cf8b2c",
+      "beforeRewrite": "67d79dcc6d8d98b1ff3e2159ae5b1c5c44fe6e0f",
+      "afterIdentityPass": "fa96a1baf70f6d4c797c49bab8df6c6336cf8b2c",
+      "afterContentPass": "bdf3ba8cb1a305208643d324a0a836ec24d201f1",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "937fc108453865de4dc202ec06c070545c7c375a",
-      "new": "e22c764ac5d33d8eb33bd116fdb92520a28b9481",
+      "beforeRewrite": "937fc108453865de4dc202ec06c070545c7c375a",
+      "afterIdentityPass": "e22c764ac5d33d8eb33bd116fdb92520a28b9481",
+      "afterContentPass": "0f95453e7143fa64bc6ab6cac7337a44461aea37",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "1f248092e3469a47bef0e9a04704ae4524aca4f1",
-      "new": "4aca0c75b9e39d0ec35bca53f5ad140763a88232",
+      "beforeRewrite": "1f248092e3469a47bef0e9a04704ae4524aca4f1",
+      "afterIdentityPass": "4aca0c75b9e39d0ec35bca53f5ad140763a88232",
+      "afterContentPass": "e8506b72ac4680b1e22947381fc3d9975f4a0a8b",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "0b7fff9441ad64420cb55cad03d4231eff709e1c",
-      "new": "a5a54a679cd8cb30c307a681cd67813ccf95f670",
+      "beforeRewrite": "0b7fff9441ad64420cb55cad03d4231eff709e1c",
+      "afterIdentityPass": "a5a54a679cd8cb30c307a681cd67813ccf95f670",
+      "afterContentPass": "ca32d5596bff4cb098c486464a775390b62f8f8b",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "c2be63ee5c645c3747632e2afd154f919dd29f56",
-      "new": "b0ff0ec8d0fe9f4606354c41fdc1a3d547fc1324",
+      "beforeRewrite": "c2be63ee5c645c3747632e2afd154f919dd29f56",
+      "afterIdentityPass": "b0ff0ec8d0fe9f4606354c41fdc1a3d547fc1324",
+      "afterContentPass": "f1f1f6597726f5bb8416175cfbba28a4aac3f6eb",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "046abd45beaf1e00eac90c6622d87619d4dfde8d",
-      "new": "7fc908118d5d0e6adc05ff95d326f9d8ebf22dcb",
+      "beforeRewrite": "046abd45beaf1e00eac90c6622d87619d4dfde8d",
+      "afterIdentityPass": "7fc908118d5d0e6adc05ff95d326f9d8ebf22dcb",
+      "afterContentPass": "c70386002504f55bcc542d204fb7e4124615c6dd",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "272afb6293cc55fdb15fd48d010fdc7caeac560c",
-      "new": "ad7b18674372ef72b288ee47daeff56a5c87118e",
+      "beforeRewrite": "272afb6293cc55fdb15fd48d010fdc7caeac560c",
+      "afterIdentityPass": "ad7b18674372ef72b288ee47daeff56a5c87118e",
+      "afterContentPass": "abf0ae92ab67c0d179c32b46f56019f091309c3d",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "2285659a15f3d96ba88adae3c3fdc83b41e3cca6",
-      "new": "40ad6b9ac6b923a4f73ab81579cb25742066cc4a",
+      "beforeRewrite": "2285659a15f3d96ba88adae3c3fdc83b41e3cca6",
+      "afterIdentityPass": "40ad6b9ac6b923a4f73ab81579cb25742066cc4a",
+      "afterContentPass": "6f85ea90fc83c27822c34da219b37a5b6324287c",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "7cebd85177a9229afe5477103b7afad0e618bf2b",
-      "new": "dda5099d55cfbd25473a7529d33d4fab5ae5ad63",
+      "beforeRewrite": "7cebd85177a9229afe5477103b7afad0e618bf2b",
+      "afterIdentityPass": "dda5099d55cfbd25473a7529d33d4fab5ae5ad63",
+      "afterContentPass": "94e37b7dfad6577f21badfb7fab43b53874266c3",
       "messageFirstLine": "chore(artifacts): 发布本次全部工作产物（凭据与出口IP已脱敏）"
     },
     {
-      "old": "c51deb9ce02675407df66cebe403eedb1a58a342",
-      "new": "19f7bcdcf5bd6a554615fbf2818b9f8755a397c5",
+      "beforeRewrite": "c51deb9ce02675407df66cebe403eedb1a58a342",
+      "afterIdentityPass": "19f7bcdcf5bd6a554615fbf2818b9f8755a397c5",
+      "afterContentPass": "f417ef3449d7286947e3f397a7310f7f9edaa33e",
       "messageFirstLine": "docs(notes): 记录全量发布与远端回读审计"
     },
     {
-      "old": "26ada8c7e35fa6b0e58a1cdae68367cde8c1fff3",
-      "new": "bdd25253d57efe26064063ee7d996719f6ddf243",
+      "beforeRewrite": "26ada8c7e35fa6b0e58a1cdae68367cde8c1fff3",
+      "afterIdentityPass": "bdd25253d57efe26064063ee7d996719f6ddf243",
+      "afterContentPass": "9e7c73f9e94e674ac870841cc32f9ed7a1a3e849",
       "messageFirstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
     },
     {
-      "old": "5c3e5fd599f869829e5e7dc30a7009da4ceff611",
-      "new": "a1aa09dfce31e67bb33555b15c812ae735fab564",
+      "beforeRewrite": "5c3e5fd599f869829e5e7dc30a7009da4ceff611",
+      "afterIdentityPass": "a1aa09dfce31e67bb33555b15c812ae735fab564",
+      "afterContentPass": "162fab0a005bcab9a076b316f9b0dbe94e242316",
       "messageFirstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
     },
     {
-      "old": "c59dcdd46807d44dc1fad0a2be4c13284a79df93",
-      "new": "3e0742c72f47d5ce0a96650d6ebcd88fedb3aba0",
+      "beforeRewrite": "c59dcdd46807d44dc1fad0a2be4c13284a79df93",
+      "afterIdentityPass": "3e0742c72f47d5ce0a96650d6ebcd88fedb3aba0",
+      "afterContentPass": "9ef6c5e9466129bbb2ddf748067dae2b01473457",
       "messageFirstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
     },
     {
-      "old": "419d2fbe7577930445ef24f0eb081e5968c9082b",
-      "new": "4c911b56e302444d6f1e192c1a076a9d36432e24",
+      "beforeRewrite": "419d2fbe7577930445ef24f0eb081e5968c9082b",
+      "afterIdentityPass": "4c911b56e302444d6f1e192c1a076a9d36432e24",
+      "afterContentPass": "8e4e8ffc9c4d826c1e784ff266ef0a310d3fd7e1",
       "messageFirstLine": "fix(security): 提交身份改用 noreply；敏感扫描扩至全仓；公开台账改为摘要版"
     },
     {
-      "old": "a51578a706825b0a07831989438f175cf3838c10",
-      "new": "7aae8263179e088547a01cedfb2b2b3e128e3711",
+      "beforeRewrite": "a51578a706825b0a07831989438f175cf3838c10",
+      "afterIdentityPass": "7aae8263179e088547a01cedfb2b2b3e128e3711",
+      "afterContentPass": "2eec5a760165acf3bad88b7fe5293ea4f99d329b",
       "messageFirstLine": "docs(dev): 记录脚本表述与公开披露边界对齐"
     },
     {
-      "old": "5e660cff89562575083f9dc2eba633f70614edea",
-      "new": "40159f1e2d6e6da79dffc5d9f6836c99e86f46a4",
+      "beforeRewrite": "5e660cff89562575083f9dc2eba633f70614edea",
+      "afterIdentityPass": "40159f1e2d6e6da79dffc5d9f6836c99e86f46a4",
+      "afterContentPass": "3c05771bdb865a56461a87842f7b55a68796b8c8",
       "messageFirstLine": "docs(notes): 第四轮披露边界与基线快照记录"
     },
     {
-      "old": "d22841e739f504474977e3fd1a1e04282c2a8ea0",
-      "new": "96b06ab96b3a26a462d18ebc37fc5500c1eadcc3",
+      "beforeRewrite": "d22841e739f504474977e3fd1a1e04282c2a8ea0",
+      "afterIdentityPass": "96b06ab96b3a26a462d18ebc37fc5500c1eadcc3",
+      "afterContentPass": "20b802cd11648b6424bbcdb4f2d8e2a51830ede1",
       "messageFirstLine": "fix(validate): 白名单补入仓自产 manifest.json"
     }
   ]
