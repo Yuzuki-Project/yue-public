@@ -1,10 +1,14 @@
-// 全历史审计（v2）：检测规则不再内嵌任何真实标识字面量，避免审计器自身成为泄露源。
-// 需要按项目专属标识检查时，从仓外文件读取（.pii.json，不入库）。
+// 全历史敏感项审计（v3 · 硬闸门版）
+// 覆盖：每条提交的 author/committer/message + 全历史每个去重 blob 内容
+// 闸门：仓外规则文件缺失 / 为空 / 条目非法 / 树截断 / blob 读取失败 -> 退出码 2（禁止标记验收通过）
+//      有命中 -> 退出码 1；全部通过 -> 0
 import fs from 'node:fs';
 const T = fs.readFileSync('D:/yue-pw/.yz-token', 'utf8').trim();
 const H = { Authorization: 'Bearer ' + T, Accept: 'application/vnd.github+json', 'User-Agent': 'yz-audit-history' };
 const API = 'https://api.github.com/repos/Yuzuki-Project/yue-public';
+const RULES = process.env.YZ_PII_RULES || 'rules.local.json';
 
+// 内置形式规则：不含任何项目专属字面量，可随脚本公开
 const GENERIC = {
   'GitHub令牌': /gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/,
   '私钥块': /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
@@ -13,64 +17,89 @@ const GENERIC = {
   '本机用户目录或内网地址': /[A-Za-z]:[\\/]{1,2}Users[\\/]|192\.168\.\d+\.\d+|127\.0\.0\.1:\d{4,5}/,
   '非匿名邮箱': /[A-Za-z0-9._%+\-]+@(?!(?:[\w\-]+\.)*noreply\.github\.com|localhost)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/
 };
-// 项目专属标识放仓外；文件不存在就只跑通用规则
-const LOCAL = 'D:/yue-pw/.pii.json';
-let EXTRA = {};
-if (fs.existsSync(LOCAL)) {
-  // 仓外规则文件是数组 [{find,to}]，这里只取 find 作为检测规则；不能按对象键名构造正则
-  const arr = JSON.parse(fs.readFileSync(LOCAL, 'utf8'));
-  for (const r of (Array.isArray(arr) ? arr : [])) {
-    if (!r || !r.find) continue;
-    EXTRA['项目专属标识:' + Object.keys(EXTRA).length] = new RegExp(r.find, 'g');
-  }
+
+// 项目专属规则：必须存在于仓外文件，缺失即硬失败（不得退化成"少扫几项也算过"）
+if (!fs.existsSync(RULES)) { console.error('硬失败：仓外规则文件缺失（由 YZ_PII_RULES 指定，默认 rules.local.json）。规则缺失禁止标记验收通过。'); process.exit(2); }
+let arr;
+try { arr = JSON.parse(fs.readFileSync(RULES, 'utf8')); }
+catch (e) { console.error('硬失败：规则文件无法解析 —— ' + e.message); process.exit(2); }
+if (!Array.isArray(arr) || !arr.length) { console.error('硬失败：规则表为空或非数组，扫描范围不完整，禁止标记通过。'); process.exit(2); }
+const EXTRA = {};
+for (const r of arr) {
+  if (!r || typeof r.find !== 'string' || !r.find) { console.error('硬失败：规则条目非法（find 需为非空字符串），禁止标记通过。'); process.exit(2); }
+  EXTRA['项目规则(' + (r.kind || '未标注类型') + ')'] = new RegExp(r.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
 }
 const PATTERNS = { ...GENERIC, ...EXTRA };
+console.log(`参与审计的规则 ${Object.keys(PATTERNS).length} 条（内置 ${Object.keys(GENERIC).length} + 仓外项目 ${Object.keys(EXTRA).length}）`);
+console.log('清单：' + Object.keys(PATTERNS).join(' | '));
 
 const r2 = { ...H, Accept: 'application/vnd.github.raw+json' };
-// 逐提交逐 blob 要发上百个请求，GitHub 偶发断连，必须带退避重试，否则整轮审计白跑
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const fj = async (u, o) => {
-  let last;
-  for (let i = 0; i < 5; i++) {
+async function gf(u, o = {}) {
+  for (let a = 1; a <= 4; a++) {
     try {
-      const r = await fetch(u, { ...o, signal: AbortSignal.timeout(30000) });
-      if (r.status === 403 || r.status === 429) { await wait(2000 * (i + 1)); continue; }
-      return r;
-    } catch (e) { last = e; await wait(800 * (i + 1)); }
+      const r = await fetch(u, { ...o, headers: H, signal: AbortSignal.timeout(30000) });
+      if (r.status === 404) return { notFound: true };
+      if (!r.ok) throw new Error(u + ' ' + r.status);
+      return await r.json();
+    } catch (e) { if (a === 4) throw e; await new Promise(z => setTimeout(z, a * 1200)); }
   }
-  throw new Error('重试 5 次仍失败 ' + u + ' : ' + (last && last.message));
-};
-let commits = [], page = 1;
-while (page <= 10) {
-  const b = await (await fj(`${API}/commits?per_page=100&page=${page}`, { headers: H })).json();
-  if (!Array.isArray(b) || !b.length) break;
-  commits.push(...b);
-  if (b.length < 100) break;
+}
+
+const found = [];
+function scan(where, text) {
+  if (typeof text !== 'string') return;
+  for (const [n, rx] of Object.entries(PATTERNS)) if (new RegExp(rx.source, rx.flags.replace('g', '')).test(text)) found.push({ where, rule: n });
+}
+
+const list = []; let page = 1;
+while (true) {
+  const pg = await gf(API + '/commits?sha=main&per_page=100&page=' + page);
+  if (!Array.isArray(pg) || !pg.length) break;
+  list.push(...pg);
+  if (pg.length < 100 || list.length > 3000) break;
   page++;
 }
-console.log('提交总数 =', commits.length, '| 规则 =', Object.keys(PATTERNS).join(', '));
-const found = [];
-const blobs = new Map();
-for (const c of commits) {
-  const j = await (await fj(`${API}/git/commits/${c.sha}`, { headers: H })).json();
-  for (const [label, re] of Object.entries(PATTERNS)) {
-    if (new RegExp(re.source).test(JSON.stringify(j.author) + JSON.stringify(j.committer))) found.push({ where: `提交 ${c.sha.slice(0, 7)} 元数据`, label });
-    if (new RegExp(re.source).test(j.message || '')) found.push({ where: `提交 ${c.sha.slice(0, 7)} 说明`, label });
-  }
-  const tr = await (await fj(`${API}/git/trees/${j.tree.sha}?recursive=1`, { headers: H })).json();
-  for (const t of (tr.tree || [])) if (t.type === 'blob') { if (!blobs.has(t.sha)) blobs.set(t.sha, new Set()); blobs.get(t.sha).add(t.path); }
+if (!list.length) { console.error('硬失败：取不到提交列表，扫描不完整'); process.exit(2); }
+for (const c of list) {
+  const s = '提交 ' + c.sha.slice(0, 7);
+  scan(s + ' author', `${c.commit.author?.name || ''} ${c.commit.author?.email || ''}`);
+  scan(s + ' committer', `${c.commit.committer?.name || ''} ${c.commit.committer?.email || ''}`);
+  scan(s + ' message', c.commit.message || '');
 }
-console.log('历史去重 blob =', blobs.size);
-for (const [sha, paths] of blobs) {
-  const r = await fj(`${API}/git/blobs/${sha}`, { headers: r2 });
-  if (!r.ok) { found.push({ where: `blob ${sha.slice(0, 7)}`, label: '取不到(' + r.status + ')' }); continue; }
-  const txt = Buffer.from(await r.arrayBuffer()).toString('utf8');
-  for (const [label, re] of Object.entries(PATTERNS)) if (new RegExp(re.source).test(txt)) found.push({ where: `blob ${sha.slice(0, 7)} (${[...paths][0]})`, label });
+console.log('提交数 =', list.length);
+
+const blobShas = new Set();
+for (const c of list) {
+  const t = await gf(`${API}/git/trees/${c.sha}?recursive=1`);
+  if (!t || !Array.isArray(t.tree)) { console.error('硬失败：树读取失败于 ' + c.sha.slice(0, 7)); process.exit(2); }
+  if (t.truncated) { console.error('硬失败：提交 ' + c.sha.slice(0, 7) + ' 树被截断，覆盖不完整'); process.exit(2); }
+  for (const x of t.tree) if (x.type === 'blob') blobShas.add(x.sha);
 }
-console.log('\n=== 全历史审计结论 ===');
-console.log(found.length ? '命中 ' + found.length + ' 处：\n' + [...new Set(found.map(f => f.where + ' -> ' + f.label))].map(x => '  ⚠ ' + x).join('\n')
-  : '提交元数据 + 全部历史文件版本：0 处敏感项');
+console.log('去重 blob =', blobShas.size);
+
+let n = 0;
+for (const sha of blobShas) {
+  const b = await gf(`${API}/git/blobs/${sha}`);
+  if (!b || typeof b.content !== 'string') { console.error('硬失败：blob 读取失败 ' + sha.slice(0, 10)); process.exit(2); }
+  scan('blob ' + sha.slice(0, 10), Buffer.from(b.content, 'base64').toString('utf8'));
+  if (++n % 25 === 0) console.log('  blob 进度 ' + n + '/' + blobShas.size);
+}
+
 fs.writeFileSync('D:/yue-pw/history-audit.json', JSON.stringify({
-  at: new Date().toISOString(), commits: commits.length, blobs: blobs.size,
-  rules: Object.keys(PATTERNS), hits: found
+  at: new Date().toISOString(), head: list[0].sha, commits: list.length, blobs: blobShas.size,
+  rulesTotal: Object.keys(PATTERNS).length, ruleNames: Object.keys(PATTERNS),
+  rulesSource: '内置形式规则 + 仓外规则文件（由 YZ_PII_RULES 指定，' + Object.keys(EXTRA).length + ' 条，类型公开、值不公开）',
+  hits: found
 }, null, 2) + '\n');
+
+console.log('\n=== 全历史审计结论 ===');
+if (found.length) {
+  const agg = {};
+  for (const h of found) agg[h.rule] = (agg[h.rule] || 0) + 1;
+  for (const [k, v] of Object.entries(agg)) console.log('  ' + k + ' x' + v);
+  for (const h of found.slice(0, 30)) console.log('  ' + h.where);
+  console.log('结论：存在命中，禁止推送');
+  process.exit(1);
+}
+console.log('提交元数据 + 全部历史文件版本：0 处敏感项');
+process.exit(0);
