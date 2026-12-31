@@ -5,6 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
+// 计划任务会继承用户环境变量里的代理（10809 那个死端口），这里显式清掉，
+// 本同步器只访问 api.github.com，国内直连可用，不需要代理。
+for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy']) delete process.env[k];
+
 const ROOT = 'D:/yue-pw/yue-public-workspace';
 const ORG = 'Yuzuki-Project', REPO = 'yue-public';
 const TOKEN_FILE = 'D:/yue-pw/.yz-token';
