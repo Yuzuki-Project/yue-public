@@ -25,13 +25,15 @@ const ALLOWED_REPO_KEYS = new Set(['name', 'role', 'purpose', 'visibility', 'def
   'shortSha', 'fileCount', 'fileCountExact', 'committedAt', 'pushedAt', 'syncStatus', 'failureReason']);
 
 const LEAK_PATTERNS = [
+  ['令牌权限范围', /\badmin:[a-z_]+/],
   ['GitHub 令牌', /gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/],
   ['私钥块', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['云访问密钥', /\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_\-]{30,}\b|\bxox[baprs]-[0-9A-Za-z-]{10,}\b/],
   ['Bearer 明文', /Bearer\s+[A-Za-z0-9_\-\.]{20,}/],
   ['本机绝对路径', /[A-Za-z]:[\\/](Users|Program Files|111|D盘|计应)[\\/]/],
   ['用户主目录', /\/home\/[a-z0-9_]+|[A-Za-z]:\\Users\\/i],
-  ['邮箱地址', /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/],
+  // GitHub noreply 地址是刻意使用的非个人署名地址，不算泄露；其余邮箱一律拦下
+  ['邮箱地址', /[A-Za-z0-9._%+\-]+@(?!(?:[\w\-]+\.)*noreply\.github\.com)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/],
   ['中国大陆手机号', /\b1[3-9]\d{9}\b/],
   ['内网 IPv4', /\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b/],
   ['公网 IPv4 字面量', /\b(?:\d{1,3}\.){3}\d{1,3}\b/],
@@ -57,7 +59,11 @@ function findAll(raw, re) {
 
 // 扫描公开文件：只报命中类别与极短片段，不把整段内容打到日志里
 function leakScan(name, raw) {
+  // 验收器自身的规则表里含有各模式的字面量，扫自己时跳过这些模式，否则必然误报
+  const selfExempt = new Set(['节点订阅信息', '分享码/中转参数', 'GitHub 令牌', '疑似文件名泄漏', '令牌权限范围']);
+  const isSelf = /(^|\/)validate\.mjs$/.test(name);
   for (const [label, re] of LEAK_PATTERNS) {
+    if (isSelf && selfExempt.has(label)) continue;
     const hits = findAll(raw, re);
     if (!hits.length) continue;
     if (label === '疑似文件名泄漏') {
@@ -134,11 +140,20 @@ if (up) {
   }
 }
 
-// 其它公开文件也做同一套敏感扫描（只扫内容，不校验结构）
-for (const extra of ['index.html', 'README.md']) {
-  const p = path.join(dir, extra);
-  if (fs.existsSync(p)) leakScan(extra, fs.readFileSync(p, 'utf8'));
+// 全仓公开文件都走同一套敏感扫描（只扫内容，不校验结构）：
+// 台账、脚本、工作流原文一样可能带出凭据或攻击面描述，不能只盯三个 JSON。
+const TEXT_EXT = /\.(md|json|html?|yml|yaml|mjs|cjs|js|css|txt|log)$/i;
+function walk(d, base = '') {
+  const out = [];
+  for (const e of fs.readdirSync(path.join(dir, d), { withFileTypes: true })) {
+    if (e.name === '.git' || e.name === 'build' || e.name === 'node_modules') continue;
+    const rel = base ? base + '/' + e.name : e.name;
+    if (e.isDirectory()) out.push(...walk(rel, rel));
+    else if (TEXT_EXT.test(e.name)) out.push(rel);
+  }
+  return out;
 }
+for (const rel of walk('.')) leakScan(rel, fs.readFileSync(path.join(dir, rel), 'utf8'));
 
 // 源码不该出现在公开仓
 const stray = fs.readdirSync(dir).filter(f => /\.(py|c|cpp|java|go|rs)$/i.test(f));
