@@ -30,12 +30,12 @@
         <h1>让 AI 彼此连接，<br><span>而不是彼此替代。</span></h1>
         <p class="lead">由月（Yue）是一个跨模型、跨厂商、跨设备的 AI 协作系统。让不同 AI 保持自己的身份与记忆，同时能够协作、委派任务、共享受控能力。</p>
         <div class="heroActions"><a class="cta" href="#modules">查看项目结构</a><a class="ghost" href="#updates">查看决策与更新</a></div>
-        <div class="disclaimer" id="truthNote">公开工作台初始版本：产品决策与工程实现状态分开展示；代码仓库和自动化部署尚未接入。</div>
+        <div class="disclaimer" id="truthNote">公开工作台：页面数据由 GitHub Actions 从仓库元数据自动生成，不含源码。</div>
       </div>
       <aside class="heroCard">
         <div class="cardTop"><span><i class="pulse"></i>工作台连接状态</span><span id="version">0.1.0</span></div>
-        <div class="bigStatus" id="workspaceStatus">等待连接代码仓库与自动发布</div>
-        <p>上线后，每次受控提交都会触发网页更新。可通过页面和 JSON 数据查看公开进展。</p>
+        <div class="bigStatus" id="workspaceStatus">已连接 · 状态每 15 分钟自动同步</div>
+        <p>私有仓每次 push 会触发同步，另有 15 分钟定时兜底；同步失败时页面保留上次有效数据并标记 syncOk=false。可通过页面和 JSON 数据查看公开进展。</p>
         <div class="stats"><div class="stat"><strong>1 → N</strong><span>多 AI 协作模型</span></div><div class="stat"><strong>P2P</strong><span>私人算力共享</span></div><div class="stat"><strong>Modular</strong><span>独立模块生态</span></div></div>
       </aside>
     </div>

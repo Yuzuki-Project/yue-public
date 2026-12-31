@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-31",
+    "type": "sync",
+    "title": "接入自动同步：六仓状态改为机器生成",
+    "detail": "首次由 Actions 生成公开状态快照，此后不再依赖人工编辑 project.json / updates.json。",
+    "evidence": "生成器 yz-sync/1.0.0，运行记录 local-run"
+  },
+  {
+    "date": "2026-12-31",
     "type": "engineering",
     "title": "代码已入 GitHub 私有组织 Yuzuki-Project，本工作台接入真实数据",
     "detail": "创建组织与六个私有仓（core/web/docs/plugins/connectors/desktop），本页面 project.json 改为读取真实仓库与提交状态，不再停留在未接入的骨架描述。",
@@ -10,7 +17,7 @@
     "date": "2026-12-31",
     "type": "engineering",
     "title": "修复仓库目录层级，恢复可导入的包结构",
-    "detail": "首次推送时 yuzuki 包目录被平铺到仓库根，import yuzuki.core 起不来；已按原工程层级重建并重推，远端出现 yuzuki/core/db.py 等真实包路径。",
+    "detail": "首次推送时 yuzuki 包目录被平铺到仓库根，import yuzuki.core 起不来；已按原工程层级重建并重推，远端已出现 yuzuki 包目录下的真实模块路径。",
     "evidence": "git/trees?recursive=1 复核 yuzuki-core 顶层为 (根文件), relay, tests, tools, yuzuki。"
   },
   {
